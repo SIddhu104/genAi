@@ -65,23 +65,37 @@ export const useInterview = () => {
           return data?.interviewReports || [];
     }
 
-  const getResumepdf =async ({interviewReportId})=>{
+  const getResumepdf = async ({ interviewReportId }) => {
     setLoading(true)
     let data = null
 
     try {
-      data = await generateResumePdf({interviewReportId})
-      const url = window.URL.createObjectURL(new Blob([data],{type: 'application/pdf'}))
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download',`resume_${interviewReportId}.pdf`)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-     
-    }catch(error){
+      data = await generateResumePdf({ interviewReportId })
+      if (data?.html) {
+        const printWindow = window.open("", "_blank");
+        if (printWindow) {
+          printWindow.document.write(data.html);
+          printWindow.document.close();
+          
+          printWindow.onload = () => {
+            printWindow.focus();
+            printWindow.print();
+          };
+          
+          // Fallback in case onload does not trigger automatically
+          setTimeout(() => {
+            if (printWindow) {
+              printWindow.focus();
+              printWindow.print();
+            }
+          }, 500);
+        } else {
+          alert("Please allow popups to download/print the resume.");
+        }
+      }
+    } catch (error) {
       console.error('Error generating resume pdf:', error)
-    }finally{
+    } finally {
       setLoading(false)
     }
     return data
