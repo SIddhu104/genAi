@@ -18,13 +18,15 @@ export const useInterview = () => {
     let data = null
     try{
       data = await generateInterviewReport({selfDescription,jobDescription,resumeFile})
-      setReport(data.interviewReport)
+      if (data?.interviewReport) {
+        setReport(data.interviewReport)
+      }
     }catch(error){
       console.error('Error generating interview report:', error)
     }finally{
       setLoading(false)
     }
-    return data.interviewReport;
+    return data?.interviewReport || null;
   }
 
 
@@ -33,14 +35,16 @@ export const useInterview = () => {
         let data = null;
         try{
             data = await getInterviewReportById(id)   
-            setReport(data.interviewReport)
+            if (data?.interviewReport) {
+                setReport(data.interviewReport)
+            }
             
           }catch(error){
             console.error('Error fetching interview report:', error)
         }finally{
           setLoading(false)
         }
-        return data.interviewReport;
+        return data?.interviewReport || null;
       }
 
 
@@ -49,14 +53,16 @@ export const useInterview = () => {
         let data = null;
         try{
           data = await getAllInterviewReports()  
-          setReports(data.interviewReports)
+          if (data?.interviewReports) {
+            setReports(data.interviewReports)
+          }
           
         }catch(error){
             console.error('Error fetching all interview reports:', error)
           }finally{
             setLoading(false)
           }
-          return data.interviewReports;
+          return data?.interviewReports || [];
     }
 
   const getResumepdf =async ({interviewReportId})=>{

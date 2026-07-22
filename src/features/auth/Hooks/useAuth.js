@@ -12,7 +12,9 @@ export const useAuth = ()=>{
         setLoading(true)
         try{
             const data =await loginfunc({email,password})
-            setUser(data.user)
+            if (data?.user) {
+                setUser(data.user)
+            }
 
         } catch(e){
             console.log(e)
@@ -25,8 +27,9 @@ export const useAuth = ()=>{
         setLoading(true)
         try{
             const data =await registerfunc({username,email,password})
-            
-            setUser(data.user)
+            if (data?.user) {
+                setUser(data.user)
+            }
         }catch(e){
             console.log(e)
         }finally{   
