@@ -72,26 +72,31 @@ export const useInterview = () => {
     try {
       data = await generateResumePdf({ interviewReportId })
       if (data?.html) {
-        const printWindow = window.open("", "_blank");
-        if (printWindow) {
-          printWindow.document.write(data.html);
-          printWindow.document.close();
-          
-          printWindow.onload = () => {
-            printWindow.focus();
-            printWindow.print();
-          };
-          
-          // Fallback in case onload does not trigger automatically
-          setTimeout(() => {
-            if (printWindow) {
-              printWindow.focus();
-              printWindow.print();
-            }
-          }, 500);
-        } else {
-          alert("Please allow popups to download/print the resume.");
-        }
+        // Create a hidden iframe
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "fixed";
+        iframe.style.right = "0";
+        iframe.style.bottom = "0";
+        iframe.style.width = "0";
+        iframe.style.height = "0";
+        iframe.style.border = "none";
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open();
+        doc.write(data.html);
+        doc.close();
+
+        // Trigger print dialog on the iframe content
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+
+        // Cleanup the iframe after print dialog is opened/handled
+        setTimeout(() => {
+          if (iframe && iframe.parentNode) {
+            document.body.removeChild(iframe);
+          }
+        }, 2000);
       }
     } catch (error) {
       console.error('Error generating resume pdf:', error)
