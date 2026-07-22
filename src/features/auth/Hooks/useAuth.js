@@ -12,6 +12,9 @@ export const useAuth = ()=>{
         setLoading(true)
         try{
             const data =await loginfunc({email,password})
+            if (data?.token) {
+                localStorage.setItem('token', data.token)
+            }
             if (data?.user) {
                 setUser(data.user)
             }
@@ -27,6 +30,9 @@ export const useAuth = ()=>{
         setLoading(true)
         try{
             const data =await registerfunc({username,email,password})
+            if (data?.token) {
+                localStorage.setItem('token', data.token)
+            }
             if (data?.user) {
                 setUser(data.user)
             }
@@ -42,6 +48,7 @@ export const useAuth = ()=>{
         setLoading(true)
         try{
             const data=await logoutfunc()
+            localStorage.removeItem('token')
             setUser(null)
         }catch(e){
             console.log(e)
