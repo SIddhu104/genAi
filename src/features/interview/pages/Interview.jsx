@@ -51,8 +51,8 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
 
   const {
     matchScore = 0,
-    technicalQuestion = [],
-    behavioralQuestion = [],
+    technicalQuestions = [],
+    behavioralQuestions = [],
     skillGaps = [],
     preparationPlans = [],
   } = report;
@@ -133,7 +133,7 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
                   <div className="timeline-item" key={plan.day ?? index}>
                     <div className="timeline-marker">
                       <span className="dot" />
-                      {index !== preparationPlan.length - 1 && (
+                      {index !== preparationPlans.length - 1 && (
                         <span className="line" />
                       )}
                     </div>
