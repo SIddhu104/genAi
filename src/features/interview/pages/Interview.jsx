@@ -54,12 +54,12 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
     technicalQuestion = [],
     behavioralQuestion = [],
     skillGaps = [],
-    preparationPlan = [],
+    preparationPlans = [],
   } = report;
 
   const activeQuestions =
 
-  activeTab === "technical" ? technicalQuestion : behavioralQuestion;
+  activeTab === "technical" ? technicalQuestions : behavioralQuestions;
   
   const activeLabel = TABS.find((t) => t.id === activeTab)?.label;
  
@@ -125,11 +125,11 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
               <div className="content-header">
                 <h2>Preparation Road Map</h2>
                 <span className="count-badge">
-                  {preparationPlan.length}-day plan
+                  {preparationPlans.length}-day plan
                 </span>
               </div>
               <div className="timeline">
-                {preparationPlan.map((plan, index) => (
+                {preparationPlans.map((plan, index) => (
                   <div className="timeline-item" key={plan.day ?? index}>
                     <div className="timeline-marker">
                       <span className="dot" />

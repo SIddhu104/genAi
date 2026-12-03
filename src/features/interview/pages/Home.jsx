@@ -72,6 +72,8 @@ const Home = () => {
     </p>
   </div>
 
+  <button onClick={() => navigate("/mock-interview")} className="button primary-button" style={{marginRight:12}}>AI Mock Interview</button>
+
   <button
     className="logout-btn"
     onClick={handleLogout}
@@ -118,7 +120,7 @@ const Home = () => {
               <label className="file-label" htmlFor="resume">
                 <FiUploadCloud className="upload-icon" />
                 Click to upload or drag &amp; drop
-                <small>PDF or DOCX (Max 5MB)</small>
+                <small>PDF only (Max 5MB)</small>
               </label>
 
               <input
@@ -126,7 +128,7 @@ const Home = () => {
                 ref={resumeInputRef}
                 type="file"
                 id="resume"
-                accept=".pdf,.docx"
+                accept=".pdf"
               />
             </div>
 
