@@ -3,52 +3,69 @@ import "../style/home.scss";
 import { FaBriefcase, FaStar } from "react-icons/fa";
 import { FiUploadCloud, FiUser, FiInfo, FiLogOut  } from "react-icons/fi";
 import { useInterview } from "../Hooks/useInterview.js";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/Hooks/useAuth.js";
+import { Link, useNavigate } from "react-router-dom";
 import Loading from "../../auth/components/Loading.jsx";
-import { logoutfunc } from "../../auth/services/auth.api.js";
 
 const Home = () => {
 
   const { loading,generateReport,reports,getAllReports,} = useInterview();
+  const { handleLogout: logout } = useAuth();
 
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
+  const [pageError, setPageError] = useState("");
 
   const resumeInputRef = useRef();
 
   const navigate = useNavigate();
 
-  // Fetch all reports when Home loads
   useEffect(() => {
-    getAllReports();
-  }, []);
+    getAllReports().catch(error => {
+      setPageError(error.response?.data?.message || "Could not load previous reports.");
+    });
+  }, [getAllReports]);
 
-   const handleLogout =  async ()=>{
-  try {
-     await logoutfunc()
-     navigate('/login')
-  }
-  catch(e){
-    console.error(e)
-  }
- }
+  const handleLogout = async () => {
+    setPageError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setPageError(error.response?.data?.message || "Could not log out. Please try again.");
+    }
+  };
 
   const handleGenerateReport = async () => {
-    try {
-      const resumeFile = resumeInputRef.current?.files?.[0];
+    setPageError("");
+    const resumeFile = resumeInputRef.current?.files?.[0];
+    if (!jobDescription.trim()) {
+      setPageError("Enter the target job description before generating a report.");
+      return;
+    }
+    if (!resumeFile && !selfDescription.trim()) {
+      setPageError("Upload a PDF resume or enter a self-description.");
+      return;
+    }
+    if (resumeFile && resumeFile.type !== "application/pdf") {
+      setPageError("Please upload a PDF resume.");
+      return;
+    }
+    if (resumeFile && resumeFile.size > 5 * 1024 * 1024) {
+      setPageError("The resume must be 5 MB or smaller.");
+      return;
+    }
 
+    try {
       const data = await generateReport({
         selfDescription,
         jobDescription,
         resumeFile,
       });
-
-      // Refresh reports list
-      await getAllReports();
-
+      if (!data?._id) throw new Error("The report could not be created. Please try again.");
       navigate(`/interview/${data._id}`);
     } catch (error) {
-      console.error(error);
+      setPageError(error.response?.data?.message || error.message || "Could not generate the interview report.");
     }
   };
 
@@ -72,16 +89,16 @@ const Home = () => {
     </p>
   </div>
 
-  <button onClick={() => navigate("/mock-interview")} className="button primary-button" style={{marginRight:12}}>AI Mock Interview</button>
-
-  <button
-    className="logout-btn"
-    onClick={handleLogout}
-  >
-      <FiLogOut />
-    Logout
-  </button>
+  <div className="home-actions">
+    <Link to="/profile" className="button primary-button home-profile-link"><FiUser /> Profile</Link>
+    <button onClick={() => navigate("/mock-interview")} className="button primary-button home-mock-link">AI Mock Interview</button>
+    <button className="logout-btn" onClick={handleLogout}>
+      <FiLogOut /> Logout
+    </button>
+  </div>
 </div>
+
+      {pageError && <p className="home-error" role="alert">{pageError}</p>}
 
       {/* Main Content */}
 
@@ -128,7 +145,7 @@ const Home = () => {
                 ref={resumeInputRef}
                 type="file"
                 id="resume"
-                accept=".pdf"
+                accept="application/pdf,.pdf"
               />
             </div>
 
@@ -191,10 +208,10 @@ const Home = () => {
         ) : (
           <div className="reports-grid">
             {reports.map((report) => (
-              <div
+              <Link
                 key={report._id}
+                to={`/interview/${report._id}`}
                 className="report-card"
-                onClick={() => navigate(`/interview/${report._id}`)}
               >
                 <div className="report-card-top">
                   <h3>{report.title}</h3>
@@ -230,7 +247,7 @@ const Home = () => {
                     View Report →
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
@@ -239,10 +256,7 @@ const Home = () => {
       {/* Footer */}
 
       <div className="footer-links">
-        <a href="/privacy">Privacy Policy</a>
-        <a href="/terms">Terms of Service</a>
-        <a href="/help">Help Center</a>
-
+        <span>AI interview practice · Built for focused preparation</span>
       </div>
     </main>
   );

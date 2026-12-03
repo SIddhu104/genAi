@@ -18,8 +18,8 @@ const Login = () => {
     try { await handleLogin({ email: email.trim(), password }); navigate("/", { replace: true }); }
     catch (err) { setError(err.response?.data?.message || err.message || "Unable to log in. Please try again."); }
   };
-  if (loading) return <main><Loading /></main>;
-  return <main><div className="form-container">
+  if (loading) return <main className="auth-page"><Loading /></main>;
+  return <main className="auth-page"><div className="form-container">
     <h1>Login</h1>
     {notice && <p role="status" style={{color:"green"}}>{notice}</p>}
     {error && <p role="alert" style={{color:"crimson"}}>{error}</p>}

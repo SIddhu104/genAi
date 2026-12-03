@@ -17,8 +17,8 @@ const Resgister = () => {
       navigate("/login", { replace:true, state:{ notice:data.message || "Registration complete. Please check your email to verify your account." } });
     } catch(err) { setError(err.response?.data?.message || err.message || "Registration failed."); }
   };
-  if(loading) return <main><Loading/></main>;
-  return <main><div className="form-container"><h1>Register</h1>
+  if(loading) return <main className="auth-page"><Loading/></main>;
+  return <main className="auth-page"><div className="form-container"><h1>Register</h1>
     {error && <p role="alert" style={{color:"crimson"}}>{error}</p>}
     <form onSubmit={handleSubmit}>
       <div className="input-group"><label htmlFor="username">Username :</label><input required minLength={2} maxLength={40} autoComplete="username" onChange={e=>setUsername(e.target.value)} type="text" name="username" id="username" placeholder="enter the username"/></div>

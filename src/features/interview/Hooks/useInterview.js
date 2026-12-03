@@ -1,5 +1,5 @@
 import {getAllInterviewReports,getInterviewReportById,generateInterviewReport,generateResumePdf} from '../services/interview.api.js'
-import {useContext} from 'react'
+import {useCallback, useContext} from 'react'
 import {InterviewContext} from '../context/interview.context.jsx'
 
 
@@ -13,66 +13,62 @@ export const useInterview = () => {
 
   const {loading, setLoading, report, setReport, reports, setReports} =context
 
-  const generateReport = async({selfDescription,jobDescription,resumeFile})=>{
+  const generateReport = useCallback(async({selfDescription,jobDescription,resumeFile})=>{
     setLoading(true)
-    let data = null
     try{
-      data = await generateInterviewReport({selfDescription,jobDescription,resumeFile})
+      const data = await generateInterviewReport({selfDescription,jobDescription,resumeFile})
       if (data?.interviewReport) {
         setReport(data.interviewReport)
       }
+      return data?.interviewReport || null;
     }catch(error){
       console.error('Error generating interview report:', error)
+      throw error;
     }finally{
       setLoading(false)
     }
-    return data?.interviewReport || null;
-  }
+  }, [setLoading, setReport])
 
-
-  const fetchReportById = async(id)=>{
+  const fetchReportById = useCallback(async(id)=>{
         setLoading(true)
-        let data = null;
+        setReport(null);
         try{
-            data = await getInterviewReportById(id)   
+            const data = await getInterviewReportById(id)
             if (data?.interviewReport) {
                 setReport(data.interviewReport)
             }
-            
+            return data?.interviewReport || null;
           }catch(error){
             console.error('Error fetching interview report:', error)
+            throw error;
         }finally{
           setLoading(false)
         }
-        return data?.interviewReport || null;
-      }
+      }, [setLoading, setReport])
 
 
-    const getAllReports = async()=>{
+    const getAllReports = useCallback(async()=>{
         setLoading(true)
-        let data = null;
         try{
-          data = await getAllInterviewReports()  
+          const data = await getAllInterviewReports()
           if (data?.interviewReports) {
             setReports(data.interviewReports)
           }
-          
+          return data?.interviewReports || [];
         }catch(error){
             console.error('Error fetching all interview reports:', error)
+            throw error;
           }finally{
             setLoading(false)
           }
-          return data?.interviewReports || [];
-    }
+    }, [setLoading, setReports])
 
-  const getResumepdf = async ({ interviewReportId }) => {
+  const getResumepdf = useCallback(async ({ interviewReportId }) => {
     setLoading(true)
-    let data = null
 
     try {
-      data = await generateResumePdf({ interviewReportId })
+      const data = await generateResumePdf({ interviewReportId })
       if (data?.html) {
-        // Create a hidden iframe
         const iframe = document.createElement("iframe");
         iframe.style.position = "fixed";
         iframe.style.right = "0";
@@ -87,24 +83,23 @@ export const useInterview = () => {
         doc.write(data.html);
         doc.close();
 
-        // Trigger print dialog on the iframe content
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
 
-        // Cleanup the iframe after print dialog is opened/handled
         setTimeout(() => {
           if (iframe && iframe.parentNode) {
             document.body.removeChild(iframe);
           }
         }, 2000);
       }
+      return data;
     } catch (error) {
       console.error('Error generating resume pdf:', error)
+      throw error;
     } finally {
       setLoading(false)
     }
-    return data
-  }
+  }, [setLoading])
 
 
 return  {loading, report,  reports, generateReport, fetchReportById, getAllReports,getResumepdf}    

@@ -1,6 +1,6 @@
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { AuthContext } from "../auth.context.jsx";
-import { loginfunc, registerfunc, logoutfunc, getMefunc } from "../services/auth.api.js";
+import { loginfunc, registerfunc, logoutfunc } from "../services/auth.api.js";
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within AuthProvider");
@@ -24,15 +24,5 @@ export const useAuth = () => {
     try { await logoutfunc(); }
     finally { localStorage.removeItem("token"); setUser(null); setLoading(false); }
   };
-  useEffect(() => {
-    let active = true;
-    const loadUser = async () => {
-      try { if (localStorage.getItem("token")) { const data = await getMefunc(); if (active && data?.user) setUser(data.user); } }
-      catch { if (active) { localStorage.removeItem("token"); setUser(null); } }
-      finally { if (active) setLoading(false); }
-    };
-    loadUser();
-    return () => { active = false; };
-  }, [setLoading, setUser]);
   return { user, loading, handleLogin, handleRegister, handleLogout };
 };

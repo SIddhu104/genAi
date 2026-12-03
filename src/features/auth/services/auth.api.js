@@ -10,3 +10,9 @@ export const verifyEmailfunc = async (token) => (await api.post('/api/auth/verif
 export const loginfunc = async ({ email, password }) => (await api.post('/api/auth/login', { email, password })).data;
 export const logoutfunc = async () => (await api.post('/api/auth/logout')).data;
 export const getMefunc = async () => (await api.get('/api/auth/get-me')).data;
+export const getProfilefunc = async () => (await api.get('/api/auth/profile')).data;
+export const saveResumeProfilefunc = async (resume) => {
+  const formData = new FormData();
+  formData.append("resume", resume);
+  return (await api.put('/api/auth/profile/resume', formData)).data;
+};

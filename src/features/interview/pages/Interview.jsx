@@ -3,7 +3,7 @@ import "../style/interview.scss";
 import { FaCode, FaComments, FaLocationArrow, FaFilePdf,} from "react-icons/fa";
 import { FiChevronDown } from "react-icons/fi";
 import { useInterview } from "../Hooks/useInterview.js";
-import {useParams,useNavigate} from 'react-router-dom'
+import {useParams} from 'react-router-dom'
 import Loading from "../../auth/components/Loading.jsx";
 
 
@@ -12,19 +12,36 @@ import Loading from "../../auth/components/Loading.jsx";
 const Interview = () => {
   const [activeTab, setActiveTab] = useState("technical");
   const [openIndexes, setOpenIndexes] = useState([0]);
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const { report, fetchReportById, getAllReports, loading,getResumepdf} = useInterview();
 
   const {interviewId} = useParams()
-  const navigate = useNavigate()
 
-  useEffect(()=>{
-    if(interviewId){
-      fetchReportById(interviewId)
-    }else{
-      getAllReports()
+  const handleResumeDownload = async () => {
+    setActionError("");
+    try {
+      await getResumepdf({ interviewReportId: interviewId });
+    } catch (error) {
+      setActionError(error.response?.data?.message || "Could not prepare your resume.");
     }
-    } ,[interviewId])
+  };
+
+  useEffect(() => {
+    let active = true;
+    const loadReport = async () => {
+      try {
+        if (interviewId) await fetchReportById(interviewId);
+        else await getAllReports();
+        if (active) setLoadError("");
+      } catch (error) {
+        if (active) setLoadError(error.response?.data?.message || "Could not load this interview report.");
+      }
+    };
+    loadReport();
+    return () => { active = false; };
+  }, [interviewId, fetchReportById, getAllReports]);
 
 if (loading) {
   return <Loading />;
@@ -34,7 +51,10 @@ if (!loading && !report) {
   return (
     <main className="interview">
       <div className="interview-panel">
-        <h2>No interview report found.</h2>
+        <div>
+          <h2>{loadError ? "Unable to load report" : "No interview report found."}</h2>
+          {loadError && <p role="alert">{loadError}</p>}
+        </div>
       </div>
     </main>
   );
@@ -107,14 +127,13 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
   <div className="resume-download">
     <button
       className="resume-btn"
-      onClick={() =>
-        getResumepdf({ interviewReportId: interviewId })
-      }
+      onClick={handleResumeDownload}
     >
       <FaFilePdf />
       <span>Download AI Resume</span>
     </button>
 
+    {actionError && <p className="resume-error" role="alert">{actionError}</p>}
     <p>Professional ATS-friendly resume generated using AI.</p>
   </div>
 </aside>
