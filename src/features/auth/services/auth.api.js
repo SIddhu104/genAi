@@ -1,5 +1,6 @@
 import axios from 'axios';
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000', withCredentials: true });
+import { API_BASE_URL } from '../../../shared/apiConfig.js';
+const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;

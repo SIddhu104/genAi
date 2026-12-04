@@ -1,5 +1,6 @@
 import axios from "axios";
-const api=axios.create({baseURL:`${import.meta.env.VITE_API_URL||"http://localhost:5000"}/api`,withCredentials:true});
+import { API_BASE_URL } from "../../../shared/apiConfig.js";
+const api=axios.create({baseURL:`${API_BASE_URL}/api`,withCredentials:true});
 api.interceptors.request.use(config=>{const token=localStorage.getItem("token");if(token)config.headers.Authorization=`Bearer ${token}`;return config;});
 export const generateInterviewReport=async({selfDescription,jobDescription,resumeFile})=>{const fd=new FormData();fd.append("selfDescription",selfDescription);fd.append("jobDescription",jobDescription);if(resumeFile)fd.append("resume",resumeFile);return (await api.post("/interview/",fd)).data;};
 export const getInterviewReportById=async id=>(await api.get(`/interview/report/${id}`)).data;
