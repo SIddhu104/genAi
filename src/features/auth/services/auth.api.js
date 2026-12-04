@@ -7,6 +7,9 @@ api.interceptors.request.use(config => {
   return config;
 });
 export const registerfunc = async ({ username, email, password }) => (await api.post('/api/auth/register', { username, email, password })).data;
+export const resendVerificationEmailfunc = async (email) => (await api.post('/api/auth/resend-verification', { email })).data;
+export const requestPasswordResetfunc = async (email) => (await api.post('/api/auth/password/forgot', { email })).data;
+export const resetPasswordfunc = async (token, password) => (await api.post('/api/auth/password/reset', { token, password })).data;
 export const verifyEmailfunc = async (token) => (await api.post('/api/auth/verify-email', { token })).data;
 export const loginfunc = async ({ email, password }) => (await api.post('/api/auth/login', { email, password })).data;
 export const logoutfunc = async () => (await api.post('/api/auth/logout')).data;

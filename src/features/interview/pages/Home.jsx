@@ -10,7 +10,7 @@ import Loading from "../../auth/components/Loading.jsx";
 const Home = () => {
 
   const { loading,generateReport,reports,getAllReports,} = useInterview();
-  const { handleLogout: logout } = useAuth();
+  const { handleLogout: logout, user } = useAuth();
 
   const [jobDescription, setJobDescription] = useState("");
   const [selfDescription, setSelfDescription] = useState("");
@@ -91,6 +91,8 @@ const Home = () => {
 
   <div className="home-actions">
     <Link to="/profile" className="button primary-button home-profile-link"><FiUser /> Profile</Link>
+    <Link to="/billing" className="button primary-button home-profile-link">{user?.credits ?? 0} credits</Link>
+    {user?.role === "admin" && <Link to="/admin" className="button primary-button home-profile-link">Admin</Link>}
     <button onClick={() => navigate("/mock-interview")} className="button primary-button home-mock-link">AI Mock Interview</button>
     <button className="logout-btn" onClick={handleLogout}>
       <FiLogOut /> Logout
@@ -257,6 +259,10 @@ const Home = () => {
 
       <div className="footer-links">
         <span>AI interview practice · Built for focused preparation</span>
+        <Link to="/pages/about">About</Link>
+        <Link to="/pages/terms">Terms</Link>
+        <Link to="/pages/privacy">Privacy</Link>
+        <Link to="/contact">Contact</Link>
       </div>
     </main>
   );

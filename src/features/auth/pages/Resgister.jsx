@@ -25,7 +25,7 @@ const Resgister = () => {
       <div className="input-group"><label htmlFor="email">Email :</label><input required autoComplete="email" onChange={e=>setEmail(e.target.value)} type="email" name="email" id="email" placeholder="enter the email"/></div>
       <div className="input-group"><label htmlFor="password">Password :</label><input required minLength={8} autoComplete="new-password" onChange={e=>setPassword(e.target.value)} type="password" name="password" id="password" placeholder="Minimum 8 characters"/></div>
       <button disabled={loading} className="button primary-button">Create account</button>
-    </form><p>Already have an account? <Link to="/login">Login</Link></p>
+    </form><p>Already have an account? <Link to="/login">Sign in</Link></p>
   </div></main>;
 };
 export default Resgister;
