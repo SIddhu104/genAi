@@ -194,7 +194,16 @@ export default function ResumeBuilder() {
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not download the resume PDF.");
+      let message = requestError.response?.data?.message;
+      const errorBody = requestError.response?.data;
+      if (!message && errorBody instanceof Blob) {
+        try {
+          message = JSON.parse(await errorBody.text()).message;
+        } catch {
+          message = "";
+        }
+      }
+      setError(message || "Could not download the resume PDF.");
     } finally {
       setDownloading(false);
     }
