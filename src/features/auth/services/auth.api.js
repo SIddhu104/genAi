@@ -11,7 +11,7 @@ export const resendVerificationEmailfunc = async (email) => (await api.post('/ap
 export const requestPasswordResetfunc = async (email) => (await api.post('/api/auth/password/forgot', { email })).data;
 export const resetPasswordfunc = async (token, password) => (await api.post('/api/auth/password/reset', { token, password })).data;
 export const verifyEmailfunc = async (token) => (await api.post('/api/auth/verify-email', { token })).data;
-export const loginfunc = async ({ email, password }) => (await api.post('/api/auth/login', { email, password })).data;
+export const loginfunc = async ({ identifier, email, password }) => (await api.post('/api/auth/login', { identifier: identifier || email, password })).data;
 export const logoutfunc = async () => (await api.post('/api/auth/logout')).data;
 export const getMefunc = async () => (await api.get('/api/auth/get-me')).data;
 export const getProfilefunc = async () => (await api.get('/api/auth/profile')).data;
@@ -20,3 +20,5 @@ export const saveResumeProfilefunc = async (resume) => {
   formData.append("resume", resume);
   return (await api.put('/api/auth/profile/resume', formData)).data;
 };
+
+export const deleteMyAccountfunc = async () => (await api.delete("/api/auth/account")).data;

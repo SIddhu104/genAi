@@ -59,10 +59,10 @@ export default function Billing() {
       <section className="platform-section">
         <p className="platform-eyebrow">CREDITS &amp; PAYMENTS</p>
         <h1>Power your preparation</h1>
-        <p>Current balance: <strong>{credits} credits</strong></p>
+        <p>{user?.role === "admin" ? <strong className="admin-free-access">Administrator access · All AI features are free and unlimited for your account.</strong> : <>Current balance: <strong>{credits} credits</strong></>}</p>
         {error && <p className="platform-error" role="alert">{error}</p>}
         {(notice || checkoutNotice) && <p className="platform-success" role="status">{notice || checkoutNotice}</p>}
-        <div className="platform-plan-grid">
+        {user?.role !== "admin" && <div className="platform-plan-grid">
           {plans.map(plan => (
             <article className="platform-plan-card" key={plan._id}>
               <h2>{plan.name}</h2>
@@ -81,9 +81,9 @@ export default function Billing() {
             </article>
           ))}
           {!plans.length && <p>No credit plans are available yet.</p>}
-        </div>
-        <h2 className="platform-subheading">Payment history</h2>
-        <div className="platform-table-wrap">
+        </div>}
+        {user?.role !== "admin" && <h2 className="platform-subheading">Payment history</h2>}
+        {user?.role !== "admin" && <div className="platform-table-wrap">
           <table><thead><tr><th>Date</th><th>Credits</th><th>Amount</th><th>Status</th></tr></thead>
             <tbody>{payments.map(payment => <tr key={payment._id}>
               <td>{new Date(payment.createdAt).toLocaleDateString()}</td>
@@ -94,7 +94,7 @@ export default function Billing() {
               {!payments.length && <tr><td colSpan="4">No payments yet.</td></tr>}
             </tbody>
           </table>
-        </div>
+        </div>}
       </section>
     </main>
   );

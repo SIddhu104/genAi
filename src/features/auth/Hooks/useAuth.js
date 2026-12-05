@@ -5,10 +5,10 @@ export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within AuthProvider");
   const { user, setUser, loading, setLoading } = context;
-  const handleLogin = async ({ email, password }) => {
+  const handleLogin = async ({ identifier, email, password }) => {
     setLoading(true);
     try {
-      const data = await loginfunc({ email, password });
+      const data = await loginfunc({ identifier: identifier || email, password });
       if (!data?.token || !data?.user) throw new Error("Login response is incomplete.");
       localStorage.setItem("token", data.token); setUser(data.user); return data;
     } catch (error) { setUser(null); localStorage.removeItem("token"); throw error; }
