@@ -71,6 +71,7 @@
 
   &.error { border-color: rgba(255,108,124,.35); background: rgba(255,108,124,.08); color: #ffb0bb; }
   &.success { border-color: rgba(73,208,156,.3); background: rgba(73,208,156,.08); color: #92e7c4; }
+  &.info { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
 }
 
 .resume-generate-card,
@@ -459,6 +460,12 @@
   color: #334155;
   font-size: .84rem;
   font-weight: 750;
+}
+.resume-template-options legend small {
+  margin-left: .35rem;
+  color: #64748b;
+  font-size: .7rem;
+  font-weight: 500;
 }
 .resume-template-grid {
   display: grid;
