@@ -14,12 +14,6 @@ import { getProfilefunc } from "../../auth/services/auth.api.js";
 import { createMockInterview, submitMockInterview } from "../services/interview.api.js";
 import "../style/mock-interview.scss";
 
-const categories = [
-  { id: "technical", label: "Technical" },
-  { id: "aptitude", label: "Aptitude" },
-  { id: "personal", label: "Resume-based" },
-];
-
 const difficulties = [
   { id: "easy", label: "Easy", description: "Build confidence" },
   { id: "medium", label: "Medium", description: "Balanced challenge" },
@@ -46,6 +40,12 @@ export default function MockInterview() {
   const recognitionRef = useRef(null);
 
   const questions = mock?.questions || [];
+  const finalCategory = questions.some(question => question.category === "coding") ? "coding" : "practical";
+  const categories = [
+    { id: "technical", label: "Technical / Theory" },
+    { id: "behavioral", label: "Behavioral" },
+    { id: finalCategory, label: finalCategory === "coding" ? "Coding" : "Practical" },
+  ];
   const sectionQuestions = questions.filter(question => question.category === activeCategory);
   const currentQuestion = sectionQuestions[questionIndex];
   const answeredCount = questions.filter(question => answers[question.questionId]?.trim()).length;
@@ -85,10 +85,17 @@ export default function MockInterview() {
         difficulty,
         jobDescription: jobDescription.trim(),
       });
-      if (data?.mockInterview?.questions?.length !== 50) {
-        throw new Error("The interview must include exactly 50 questions. Please try generating it again.");
+      const generatedQuestions = data?.mockInterview?.questions || [];
+      const countFor = category => generatedQuestions.filter(question => question.category === category).length;
+      const hasExpectedQuestions = generatedQuestions.length === 60
+        && countFor("technical") === 20
+        && countFor("behavioral") === 20
+        && ((countFor("practical") === 20 && countFor("coding") === 0)
+          || (countFor("coding") === 20 && countFor("practical") === 0));
+      if (!hasExpectedQuestions) {
+        throw new Error("The interview must include 20 technical, 20 behavioral, and 20 practical or coding questions. Please try again.");
       }
-      setMock(data.mockInterview);
+      setMock({ ...data.mockInterview, questions: generatedQuestions });
       setAnswers({});
       setActiveCategory("technical");
       setQuestionIndex(0);
@@ -211,7 +218,7 @@ export default function MockInterview() {
       <header className="mock-topbar">
         <Link className="mock-back-link" to="/">
           <FiArrowLeft aria-hidden="true" />
-          <span>Dashboard</span>
+          <span>Home</span>
         </Link>
         <span className="mock-brand">
           <FiZap aria-hidden="true" />
@@ -227,11 +234,11 @@ export default function MockInterview() {
             <span> Perform with confidence.</span>
           </h1>
           <p className="mock-hero-copy">
-            50 questions: 20 technical (at least 10 coding), 20 aptitude, and 10 resume-based personal questions. See model answers after submission.
+            60 questions tailored to your resume: 20 technical/theory, 20 behavioral, and 20 practical tasks—or coding questions for an IT background.
           </p>
         </div>
-        <div className="mock-hero-stat" aria-label="50 questions across three sections">
-          <strong>50</strong>
+        <div className="mock-hero-stat" aria-label="60 questions across three sections">
+          <strong>60</strong>
           <span>questions</span>
           <i />
           <span>3 focused sections</span>
@@ -287,7 +294,7 @@ export default function MockInterview() {
                 <div className="mock-promise-icon"><FiCheckCircle aria-hidden="true" /></div>
                 <div>
                   <strong>{profileLoading ? "Checking your profile…" : profile?.hasResume ? "Resume profile ready" : "Add a resume to your profile"}</strong>
-                  <p>{profile?.resumeFileName || "A saved PDF resume is required to generate experience-based questions."}</p>
+                  <p>{profile?.resumeFileName || "Your saved PDF resume is used to tailor all three question sections to your experience."}</p>
                   <Link to="/profile">{profile?.hasResume ? "Replace resume" : "Upload resume"} <FiArrowRight aria-hidden="true" /></Link>
                 </div>
               </div>
@@ -310,7 +317,7 @@ export default function MockInterview() {
                 <div className="mock-promise-icon"><FiTarget aria-hidden="true" /></div>
                 <div>
                   <strong>A complete practice loop</strong>
-                  <p>20 technical questions (including at least 10 coding questions), 20 aptitude questions, and 10 resume-based personal questions.</p>
+                  <p>20 technical/theory questions, 20 behavioral questions, and 20 practical tasks—or coding questions when your resume shows an IT background.</p>
                 </div>
               </div>
             </div>
@@ -418,7 +425,8 @@ export default function MockInterview() {
                   <span className={`mock-topic-pill ${activeCategory}`}>
                     {categories.find(category => category.id === activeCategory)?.label}
                   </span>
-                  {currentQuestion.questionType === "coding" && <span className="mock-question-type">Coding</span>}
+                  {currentQuestion.questionType === "coding" && activeCategory !== "coding" && <span className="mock-question-type">Coding</span>}
+                  {currentQuestion.questionType === "practical" && <span className="mock-question-type">Practical task</span>}
                   <span>{currentQuestion.topic || "General"}</span>
                   <span className="mock-question-count">Question {currentGlobalIndex} / {questions.length}</span>
                 </div>

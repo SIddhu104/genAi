@@ -722,34 +722,41 @@ $mock-green: #63d7ac;
 
 .mock-topic-pill {
   padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(157, 139, 255, 0.25);
+  border: 1px solid #bfdbfe;
   border-radius: 999px;
-  background: rgba(157, 139, 255, 0.1);
-  color: #c7bcff;
+  background: #eff6ff;
+  color: #1d4ed8;
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
 
-  &.aptitude {
-    border-color: rgba(99, 215, 172, 0.24);
-    background: rgba(99, 215, 172, 0.08);
-    color: $mock-green;
+  &.technical,
+  &.coding {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
   }
 
-  &.personal {
-    border-color: rgba(240, 79, 145, 0.24);
-    background: rgba(240, 79, 145, 0.08);
-    color: #f3a5c6;
+  &.practical {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  &.behavioral {
+    border-color: #e9d5ff;
+    background: #faf5ff;
+    color: #7e22ce;
   }
 }
 
 .mock-question-type {
   padding: 0.25rem 0.55rem;
-  border: 1px solid rgba(240, 79, 145, 0.24);
+  border: 1px solid #dbeafe;
   border-radius: 999px;
-  background: rgba(240, 79, 145, 0.08);
-  color: #f3a5c6;
+  background: #f8fafc;
+  color: #475569;
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;

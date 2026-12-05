@@ -6,6 +6,7 @@ export const generateInterviewReport=async({selfDescription,jobDescription,resum
 export const getInterviewReportById=async id=>(await api.get(`/interview/report/${id}`)).data;
 export const getAllInterviewReports=async()=>(await api.get("/interview/reports")).data;
 export const generateResumePdf=async({interviewReportId})=>(await api.post(`/interview/resume/pdf/${interviewReportId}`,null)).data;
+export const generateResumeBuilderDraft=async formData=>(await api.post("/interview/resume-builder",formData)).data;
 export const createMockInterview=async payload=>(await api.post("/interview/mock",payload)).data;
 export const submitMockInterview=async(mockId,answers)=>(await api.post(`/interview/mock/${mockId}/submit`,{answers})).data;
 export const getMockInterview=async mockId=>(await api.get(`/interview/mock/${mockId}`)).data;

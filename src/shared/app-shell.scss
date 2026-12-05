@@ -1,0 +1,208 @@
+.app-shell {
+  min-height: 100vh;
+}
+
+.app-shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 36px);
+  min-height: 72px;
+  padding: 10px clamp(16px, 4vw, 52px);
+  border-bottom: 1px solid #e4eaf3;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 5px 18px rgb(23 32 51 / 4%);
+  backdrop-filter: blur(14px);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #172033;
+  font-size: 15px;
+  font-weight: 850;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-shell-brand > span:last-child > span {
+  color: #2563eb;
+}
+
+.app-shell-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #2563eb, #4f46e5);
+  color: white;
+  font-size: 12px;
+  letter-spacing: -.04em;
+}
+
+.app-shell-nav,
+.app-shell-account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app-shell-nav {
+  justify-content: center;
+}
+
+.app-shell-nav a,
+.app-shell-account a,
+.app-shell-account .app-shell-credits,
+.app-shell-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+
+.app-shell-nav a:hover,
+.app-shell-account a:hover,
+.app-shell-logout:hover {
+  background: #f1f5fb;
+  color: #1d4ed8;
+}
+
+.app-shell-nav a.active,
+.app-shell-account a.active {
+  background: #eaf1ff;
+  color: #1d4ed8;
+}
+
+.app-shell-nav svg,
+.app-shell-account svg,
+.app-shell-logout svg {
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+.app-shell-account {
+  justify-content: flex-end;
+}
+
+.app-shell-account .app-shell-credits {
+  border: 1px solid #dbe7fb;
+  background: #f7faff;
+  color: #1d4ed8;
+}
+
+.app-shell-profile {
+  width: 40px;
+  padding: 0 !important;
+}
+
+.app-shell-profile-label {
+  display: none;
+}
+
+.app-shell-logout {
+  color: #64748b;
+}
+
+.app-shell-error {
+  position: fixed;
+  z-index: 25;
+  top: 78px;
+  right: 20px;
+  max-width: min(440px, calc(100vw - 40px));
+  padding: 12px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff7f7;
+  color: #b91c1c;
+  font: 13px/1.5 system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgb(23 32 51 / 12%);
+}
+
+@media (max-width: 860px) {
+  .app-shell-header {
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+  }
+
+  .app-shell-account {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app-shell-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-shell-header {
+    min-height: 64px;
+    padding: 8px 12px;
+  }
+
+  .app-shell-brand {
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .app-shell-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell-account {
+    gap: 1px;
+  }
+
+  .app-shell-account a,
+  .app-shell-logout {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .app-shell-credits span,
+  .app-shell-admin span,
+  .app-shell-logout span {
+    display: none;
+  }
+
+  .app-shell-profile {
+    width: 36px;
+  }
+
+  .app-shell-nav {
+    gap: 2px;
+  }
+
+  .app-shell-nav a {
+    min-height: 37px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

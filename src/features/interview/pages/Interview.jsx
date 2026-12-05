@@ -1,6 +1,6 @@
 import React, { useState,useEffect } from "react";
 import "../style/interview.scss";
-import { FaCode, FaComments, FaLocationArrow, FaFilePdf,} from "react-icons/fa";
+import { FaCode, FaComments, FaLocationArrow } from "react-icons/fa";
 import { FiChevronDown } from "react-icons/fi";
 import { useInterview } from "../Hooks/useInterview.js";
 import {useParams} from 'react-router-dom'
@@ -13,20 +13,10 @@ const Interview = () => {
   const [activeTab, setActiveTab] = useState("technical");
   const [openIndexes, setOpenIndexes] = useState([0]);
   const [loadError, setLoadError] = useState("");
-  const [actionError, setActionError] = useState("");
 
-  const { report, fetchReportById, getAllReports, loading,getResumepdf} = useInterview();
+  const { report, fetchReportById, getAllReports, loading } = useInterview();
 
   const {interviewId} = useParams()
-
-  const handleResumeDownload = async () => {
-    setActionError("");
-    try {
-      await getResumepdf({ interviewReportId: interviewId });
-    } catch (error) {
-      setActionError(error.response?.data?.message || "Could not prepare your resume.");
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -124,18 +114,6 @@ const SKILL_COLORS = ["red", "orange", "olive", "green"];
     </nav>
   </div>
 
-  <div className="resume-download">
-    <button
-      className="resume-btn"
-      onClick={handleResumeDownload}
-    >
-      <FaFilePdf />
-      <span>Download AI Resume</span>
-    </button>
-
-    {actionError && <p className="resume-error" role="alert">{actionError}</p>}
-    <p>Professional ATS-friendly resume generated using AI.</p>
-  </div>
 </aside>
 
         <section className="main-content">

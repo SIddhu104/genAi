@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getPublicPage } from "../../../shared/platform.api.js";
 import "./platform.scss";
-
-const pageLabels = { about: "About", terms: "Terms & Conditions", privacy: "Privacy Policy" };
 
 export default function PublicPage() {
   const { pageKey } = useParams();
@@ -21,13 +19,6 @@ export default function PublicPage() {
 
   return (
     <main className="platform-page">
-      <header className="platform-topbar">
-        <Link to="/">Interview Studio</Link>
-        <nav aria-label="Site pages">
-          {Object.entries(pageLabels).map(([key, label]) => <Link key={key} to={`/pages/${key}`}>{label}</Link>)}
-          <Link to="/contact">Contact</Link>
-        </nav>
-      </header>
       <article className="public-content-card">
         {currentResult?.error ? <p className="platform-error" role="alert">{currentResult.error}</p> : currentResult?.content ? (
           <>

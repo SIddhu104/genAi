@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../Hooks/useAuth.js";
 import Loading from "../components/Loading.jsx";
 import { resendVerificationEmailfunc } from "../services/auth.api.js";
+import { FiArrowRight, FiCheckCircle, FiLock, FiMail, FiTarget, FiZap } from "react-icons/fi";
 
 const Login = () => {
   const { loading, handleLogin } = useAuth();
@@ -33,25 +34,65 @@ const Login = () => {
     }
   };
   if (loading) return <main className="auth-page"><Loading /></main>;
-  return <main className="auth-page"><div className="form-container">
-    <h1>Login</h1>
-    {notice && <p role="status" style={{color:"green"}}>{notice}</p>}
-    {error && <p role="alert" style={{color:"crimson"}}>{error}</p>}
-    <form onSubmit={handleSubmit}>
-      <div className="input-group"><label htmlFor="email">Email :</label><input required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} type="email" name="email" id="email" placeholder="enter the email" /></div>
-      <div className="input-group"><label htmlFor="password">Password :</label><input required minLength={8} autoComplete="current-password" onChange={e=>setPassword(e.target.value)} type="password" name="password" id="password" placeholder="enter the password" /></div>
-      <button disabled={loading} className="button primary-button">Login</button>
-    </form>
-    <p><Link to="/forgot-password">Forgot your password?</Link></p>
-    <button
-      type="button"
-      className="resend-verification-button"
-      disabled={!email.trim() || resending}
-      onClick={handleResendVerification}
-    >
-      {resending ? "Requesting email…" : "Resend verification email"}
-    </button>
-    <p>Don't have an account? <Link to="/register">Create an account</Link></p>
-  </div></main>;
+  return (
+    <main className="auth-page auth-page-modern">
+      <div className="auth-layout">
+        <aside className="auth-hero">
+          <div className="auth-brand">
+            <span className="auth-brand-mark">IS</span>
+            <span>Interview<span>Studio</span></span>
+          </div>
+          <div className="auth-hero-copy">
+            <p className="auth-eyebrow">YOUR CAREER, REIMAGINED</p>
+            <h2>Show up ready for what’s next.</h2>
+            <p>Turn your experience into clear, confident interview answers.</p>
+          </div>
+          <ul className="auth-benefits">
+            <li><FiCheckCircle aria-hidden="true" /> Practice tailored to your experience</li>
+            <li><FiTarget aria-hidden="true" /> Build confidence at your own pace</li>
+            <li><FiZap aria-hidden="true" /> Get useful feedback after every session</li>
+          </ul>
+          <div className="auth-hero-note">
+            <span><FiTarget aria-hidden="true" /></span>
+            <div><strong>Practice with purpose</strong><small>Make every preparation session count.</small></div>
+          </div>
+        </aside>
+        <section className="auth-panel">
+          <div className="auth-heading">
+            <p className="auth-eyebrow">WELCOME BACK</p>
+            <h1>Sign in to your account</h1>
+            <p>Continue your personalized interview preparation.</p>
+          </div>
+          {notice && <p className="auth-notice" role="status">{notice}</p>}
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <form onSubmit={handleSubmit}>
+            <div className="input-group">
+              <label htmlFor="email"><FiMail aria-hidden="true" /> Email address</label>
+              <input required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} type="email" name="email" id="email" placeholder="you@example.com" />
+            </div>
+            <div className="input-group">
+              <label htmlFor="password"><FiLock aria-hidden="true" /> Password</label>
+              <input required minLength={8} autoComplete="current-password" onChange={e => setPassword(e.target.value)} type="password" name="password" id="password" placeholder="Enter your password" />
+            </div>
+            <button disabled={loading} className="button primary-button auth-primary-button">
+              <span>Sign in</span><FiArrowRight aria-hidden="true" />
+            </button>
+          </form>
+          <div className="auth-utility-links">
+            <Link to="/forgot-password">Forgot password?</Link>
+            <button
+              type="button"
+              className="resend-verification-button"
+              disabled={!email.trim() || resending}
+              onClick={handleResendVerification}
+            >
+              {resending ? "Requesting email…" : "Resend verification email"}
+            </button>
+          </div>
+          <p className="auth-footer">New to Interview Studio? <Link to="/register">Create an account</Link></p>
+        </section>
+      </div>
+    </main>
+  );
 };
 export default Login;

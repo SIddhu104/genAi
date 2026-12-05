@@ -20,3 +20,5 @@ export const saveResumeProfilefunc = async (resume) => {
   formData.append("resume", resume);
   return (await api.put('/api/auth/profile/resume', formData)).data;
 };
+
+export const deleteAccountfunc = async () => (await api.delete("/api/auth/account")).data;

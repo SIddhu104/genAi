@@ -1,115 +1,29 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useEffect, useState } from "react";
 import "../style/home.scss";
-import { FaBriefcase, FaStar } from "react-icons/fa";
-import { FiUploadCloud, FiUser, FiInfo, FiLogOut  } from "react-icons/fi";
-import { useInterview } from "../Hooks/useInterview.js";
-import { useAuth } from "../../auth/Hooks/useAuth.js";
 import { Link, useNavigate } from "react-router-dom";
-import Loading from "../../auth/components/Loading.jsx";
+import { getAnnouncements } from "../../../shared/platform.api.js";
 
 const Home = () => {
-
-  const { loading,generateReport,reports,getAllReports,} = useInterview();
-  const { handleLogout: logout, user } = useAuth();
-
-  const [jobDescription, setJobDescription] = useState("");
-  const [selfDescription, setSelfDescription] = useState("");
-  const [pageError, setPageError] = useState("");
-
-  const resumeInputRef = useRef();
-
+  const [announcements, setAnnouncements] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
-    getAllReports().catch(error => {
-      setPageError(error.response?.data?.message || "Could not load previous reports.");
-    });
-  }, [getAllReports]);
-
-  const handleLogout = async () => {
-    setPageError("");
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      setPageError(error.response?.data?.message || "Could not log out. Please try again.");
-    }
-  };
-
-  const handleGenerateReport = async () => {
-    setPageError("");
-    const resumeFile = resumeInputRef.current?.files?.[0];
-    if (!jobDescription.trim()) {
-      setPageError("Enter the target job description before generating a report.");
-      return;
-    }
-    if (!resumeFile && !selfDescription.trim()) {
-      setPageError("Upload a PDF resume or enter a self-description.");
-      return;
-    }
-    if (resumeFile && resumeFile.type !== "application/pdf") {
-      setPageError("Please upload a PDF resume.");
-      return;
-    }
-    if (resumeFile && resumeFile.size > 5 * 1024 * 1024) {
-      setPageError("The resume must be 5 MB or smaller.");
-      return;
-    }
-
-    try {
-      const data = await generateReport({
-        selfDescription,
-        jobDescription,
-        resumeFile,
-      });
-      if (!data?._id) throw new Error("The report could not be created. Please try again.");
-      navigate(`/interview/${data._id}`);
-    } catch (error) {
-      setPageError(error.response?.data?.message || error.message || "Could not generate the interview report.");
-    }
-  };
-
-  if (loading) {
-    return <Loading />;
-  }
+    let mounted = true;
+    getAnnouncements().then(data => { if (mounted) setAnnouncements(data.announcements || []); }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
 
   return (
     <main className="home">
-      {/* Heading */}
-   <div className="home-header">
-  <div className="page-heading">
-    <h1>
-      Create Your Custom{" "}
-      <span className="highlight-text">Interview Plan</span>
-    </h1>
-
-    <p>
-      Let our AI analyze the job requirements and your unique profile to
-      build a winning strategy.
-    </p>
-  </div>
-
-  <div className="home-actions">
-    <Link to="/profile" className="button primary-button home-profile-link"><FiUser /> Profile</Link>
-    <Link to="/billing" className="button primary-button home-profile-link">{user?.credits ?? 0} credits</Link>
-    {user?.role === "admin" && <Link to="/admin" className="button primary-button home-profile-link">Admin</Link>}
-    <button onClick={() => navigate("/mock-interview")} className="button primary-button home-mock-link">AI Mock Interview</button>
-    <button className="logout-btn" onClick={handleLogout}>
-      <FiLogOut /> Logout
-    </button>
-  </div>
-</div>
-
       <section className="studio-hero" aria-labelledby="studio-hero-title">
         <div className="studio-hero-copy">
           <span className="studio-kicker">INTERVIEW STUDIO / AI CAREER WORKSPACE</span>
           <h2 id="studio-hero-title">Prepare. Practice.<br/><em>Own the interview.</em></h2>
-          <p>Build a tailored interview strategy, rehearse with an AI interviewer, and turn every session into measurable progress.</p>
+          <p>Practice with an AI interviewer and turn every session into measurable progress.</p>
           <div className="studio-hero-actions">
-            <button type="button" className="studio-cta" onClick={() => document.getElementById("jobDescription")?.focus()}>Build my interview plan <span>↗</span></button>
             <button type="button" className="studio-ghost" onClick={() => navigate("/mock-interview")}>Start AI mock interview</button>
           </div>
-          <div className="studio-proof"><span><b>01</b> Personal strategy</span><span><b>02</b> Live practice</span><span><b>03</b> Actionable feedback</span></div>
+          <div className="studio-proof"><span><b>01</b> Build confidence</span><span><b>02</b> Live practice</span><span><b>03</b> Actionable feedback</span></div>
         </div>
         <div className="studio-hero-visual" aria-hidden="true">
           <div className="studio-orbit orbit-one"></div><div className="studio-orbit orbit-two"></div>
@@ -125,170 +39,44 @@ const Home = () => {
         </div>
       </section>
 
-      {pageError && <p className="home-error" role="alert">{pageError}</p>}
+      {announcements.length > 0 && <section className="home-announcements" aria-label="Announcements">
+        {announcements.slice(0, 3).map(item => <article key={item._id}><span className="home-announcement-label">ANNOUNCEMENT</span><div><strong>{item.title}</strong><p>{item.body}</p></div></article>)}
+      </section>}
 
-      {/* Main Content */}
-
-      <div className="interview-input-group">
-        <div className="columns">
-          <div className="left">
-            <label htmlFor="jobDescription">
-              <FaBriefcase /> Target Job Description
-              <span className="badge required">Required</span>
-            </label>
-
-            <textarea
-              value={jobDescription}
-              onChange={(e) => setJobDescription(e.target.value)}
-              id="jobDescription"
-              maxLength={5000}
-              placeholder={`Paste the full job description here...\ne.g. "Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design..."`}
-            />
-
-            <span className="char-count">
-              {jobDescription.length} / 5000 chars
-            </span>
+      <div className="home-content-sections">
+        <section className="home-info-section" aria-labelledby="home-approach-title">
+          <div className="home-section-heading">
+            <p className="home-section-eyebrow">A CLEARER WAY TO PREPARE</p>
+            <h2 id="home-approach-title">Make every practice session count.</h2>
+            <p>Use focused practice, thoughtful feedback, and a simple review loop to prepare with confidence.</p>
           </div>
-
-          <div className="right">
-            <div className="input-group">
-              <p>
-                <FiUser /> Your Profile
-              </p>
-
-              <label>
-                Upload Resume{" "}
-                <span className="badge best-results">Best Results</span>
-              </label>
-
-              <label className="file-label" htmlFor="resume">
-                <FiUploadCloud className="upload-icon" />
-                Click to upload or drag &amp; drop
-                <small>PDF only (Max 5MB)</small>
-              </label>
-
-              <input
-                hidden
-                ref={resumeInputRef}
-                type="file"
-                id="resume"
-                accept="application/pdf,.pdf"
-              />
-            </div>
-
-            <div className="divider">OR</div>
-
-            <div className="input-group">
-              <label htmlFor="selfDescription">
-                Quick Self-Description
-              </label>
-
-              <textarea
-                id="selfDescription"
-                value={selfDescription}
-                onChange={(e) => setSelfDescription(e.target.value)}
-                placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
-              />
-            </div>
-
-            <div className="info-banner">
-              <FiInfo />
-              <span>
-                Either a <b>Resume</b> or a <b>Self Description</b> is required
-                to generate a personalized plan. Using both can generate better
-                results.
-              </span>
-            </div>
+          <div className="home-value-grid">
+            <article><span>01</span><h3>Choose your next step</h3><p>Build an interview plan or jump into a mock interview when you are ready to practice.</p><Link to="/interview-plan">Explore interview plans <span aria-hidden="true">↗</span></Link></article>
+            <article><span>02</span><h3>Practice at your pace</h3><p>Work through interview questions in a focused space designed to help you express your experience clearly.</p><Link to="/mock-interview">Start a mock interview <span aria-hidden="true">↗</span></Link></article>
+            <article><span>03</span><h3>Review and improve</h3><p>Return to your saved reports and completed sessions to reflect on your progress and next steps.</p><Link to="/profile">View your profile <span aria-hidden="true">↗</span></Link></article>
           </div>
-        </div>
+        </section>
 
-        <div className="action-bar">
-          <small>AI-Powered Strategy Generation · Approx 30s</small>
-
-          <button
-            className="primary-button button"
-            onClick={handleGenerateReport}
-          >
-            <FaStar /> Generate My Interview Strategy
-          </button>
-        </div>
+        <section className="home-next-step" aria-labelledby="home-next-step-title">
+          <div><p className="home-section-eyebrow">YOUR NEXT OPPORTUNITY STARTS HERE</p><h2 id="home-next-step-title">Show up prepared for the conversation.</h2><p>Take a few minutes to practice today, then build on what you learn in your next session.</p></div>
+          <Link to="/mock-interview">Start practicing <span aria-hidden="true">→</span></Link>
+        </section>
       </div>
 
-      {/* Recent Reports */}
-
-      <div className="reports-section">
-        <div className="reports-header">
-          <h2>Previous Interview Reports</h2>
-          <span className="reports-count">
-            {reports?.length || 0} Total
-          </span>
+      <footer className="home-footer">
+        <div className="home-footer-main">
+          <div className="home-footer-brand"><span className="home-footer-mark">IS</span><div><strong>InterviewStudio</strong><p>Practice with purpose. Show up with confidence.</p></div></div>
+          <nav aria-label="Footer navigation">
+            <Link to="/interview-plan">Interview plan</Link>
+            <Link to="/mock-interview">Mock interview</Link>
+            <Link to="/contact">Contact</Link>
+            <Link to="/pages/about">About</Link>
+            <Link to="/pages/terms">Terms</Link>
+            <Link to="/pages/privacy">Privacy</Link>
+          </nav>
         </div>
-
-        {reports.length === 0 ? (
-          <div className="empty-reports">
-            <FaBriefcase className="empty-icon" />
-            <p>No reports generated yet.</p>
-            <small>
-              Your generated interview strategies will appear here.
-            </small>
-          </div>
-        ) : (
-          <div className="reports-grid">
-            {reports.map((report) => (
-              <Link
-                key={report._id}
-                to={`/interview/${report._id}`}
-                className="report-card"
-              >
-                <div className="report-card-top">
-                  <h3>{report.title}</h3>
-
-                  <span
-                    className={`score-badge ${
-                      report.matchScore >= 75
-                        ? "high"
-                        : report.matchScore >= 50
-                        ? "mid"
-                        : "low"
-                    }`}
-                  >
-                    {report.matchScore}%
-                  </span>
-                </div>
-
-                <div className="score-bar">
-                  <div
-                    className="score-fill"
-                    style={{
-                      width: `${report.matchScore}%`,
-                    }}
-                  />
-                </div>
-
-                <div className="report-card-footer">
-                  <small>
-                    {new Date(report.createdAt).toLocaleDateString()}
-                  </small>
-
-                  <span className="view-link">
-                    View Report →
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Footer */}
-
-      <div className="footer-links">
-        <span>AI interview practice · Built for focused preparation</span>
-        <Link to="/pages/about">About</Link>
-        <Link to="/pages/terms">Terms</Link>
-        <Link to="/pages/privacy">Privacy</Link>
-        <Link to="/contact">Contact</Link>
-      </div>
+        <div className="home-footer-bottom"><span>AI interview practice · Built for focused preparation</span><span>© {new Date().getFullYear()} InterviewStudio</span></div>
+      </footer>
     </main>
   );
 };

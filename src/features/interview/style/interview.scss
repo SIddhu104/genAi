@@ -1,38 +1,38 @@
-$bg-primary: #12141c;
-$bg-secondary: #1a1d27;
+$bg-primary: #f4f7fb;
+$bg-secondary: #ffffff;
 $white: #ffffff;
-$text-primary: #e5e9f0;
-$text-secondary: #8b93a7;
-$text-muted: #6b7280;
-$text-placeholder: #4b5262;
+$text-primary: #172033;
+$text-secondary: #64748b;
+$text-muted: #64748b;
+$text-placeholder: #94a3b8;
 
-$primary: #ec1e79;
-$primary-dark: #c0175f;
+$primary: #2563eb;
+$primary-dark: #1d4ed8;
 
-$indigo: #818cf8;
-$indigo-light: #a5b4fc;
-$indigo-lighter: #c7d2fe;
+$indigo: #3b82f6;
+$indigo-light: #2563eb;
+$indigo-lighter: #1d4ed8;
 
-$primary-light: rgba(236, 30, 121, 0.15);
-$indigo-bg: rgba(99, 102, 241, 0.06);
-$indigo-bg-hover: rgba(99, 102, 241, 0.1);
-$indigo-border: rgba(99, 102, 241, 0.4);
-$indigo-border-hover: rgba(99, 102, 241, 0.6);
-$info-bg: rgba(99, 102, 241, 0.08);
-$info-border: rgba(99, 102, 241, 0.2);
+$primary-light: #eff6ff;
+$indigo-bg: #f8fbff;
+$indigo-bg-hover: #eff6ff;
+$indigo-border: #bfdbfe;
+$indigo-border-hover: #93c5fd;
+$info-bg: #eff6ff;
+$info-border: #dbeafe;
 
-$border-light: rgba(255, 255, 255, 0.06);
-$border-medium: rgba(255, 255, 255, 0.07);
+$border-light: #e2e8f0;
+$border-medium: #e2e8f0;
 
 $radius-sm: 0.35rem;
 $radius-md: 0.6rem;
 $radius-lg: 0.65rem;
 $radius-xl: 1rem;
 
-$shadow-card: 0 20px 60px rgba(0, 0, 0, 0.5);
-$shadow-button: 0 8px 24px rgba(236, 30, 121, 0.35);
-$shadow-button-hover: 0 10px 30px rgba(236, 30, 121, 0.5);
-$shadow-focus: 0 0 0 3px rgba(236, 30, 121, 0.15);
+$shadow-card: 0 14px 38px rgba(15, 23, 42, 0.07);
+$shadow-button: 0 8px 24px rgba(37, 99, 235, 0.2);
+$shadow-button-hover: 0 10px 30px rgba(37, 99, 235, 0.28);
+$shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.15);
 
 $transition: 0.2s ease;
 
@@ -114,7 +114,7 @@ $skill-green-bg: rgba(52, 211, 153, 0.14);
     border: none;
     border-radius: $radius-lg;
 
-    background: linear-gradient(135deg, #ec1e79, #ff4d94);
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
     color: white;
 
     font-size: .9rem;
@@ -123,11 +123,11 @@ $skill-green-bg: rgba(52, 211, 153, 0.14);
 
     transition: .25s;
 
-    box-shadow: 0 10px 25px rgba(236,30,121,.3);
+    box-shadow: 0 10px 25px rgba(37,99,235,.2);
 
     &:hover{
         transform: translateY(-2px);
-        box-shadow: 0 15px 35px rgba(236,30,121,.45);
+        box-shadow: 0 15px 35px rgba(37,99,235,.3);
     }
 
     svg{
@@ -365,7 +365,7 @@ $skill-green-bg: rgba(52, 211, 153, 0.14);
         .line {
             flex: 1;
             width: 2px;
-            background: rgba(236, 30, 121, 0.25);
+            background: rgba(37, 99, 235, 0.25);
             margin: 0.25rem 0;
         }
     }
