@@ -327,7 +327,7 @@ export default function MockInterview() {
           </div>
 
           <div className="mock-setup-footer">
-            <p><FiCheckCircle aria-hidden="true" /> Your completed results are saved to your account.</p>
+            <p><FiCheckCircle aria-hidden="true" /> Credits are charged once when you create this session; evaluation is included.</p>
             <button className="mock-primary-button" type="submit" disabled={busy || profileLoading || !profile?.hasResume}>
               {busy ? <span className="mock-spinner" aria-hidden="true" /> : <FiZap aria-hidden="true" />}
               {busy ? "Creating your interview…" : "Create my interview"}
