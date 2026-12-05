@@ -24,7 +24,7 @@ const emptyResume = {
 const splitLines = value => String(value || "").split("\n").map(line => line.trim()).filter(Boolean);
 
 export default function ResumeBuilder() {
-  const { updateCredits } = useAuth();
+  const { user, updateCredits } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [templates, setTemplates] = useState([]);
@@ -95,7 +95,9 @@ export default function ResumeBuilder() {
   }, []);
 
   const configuredCost = Number(feature?.credits);
-  const cost = Number.isInteger(configuredCost) && configuredCost >= 0 ? configuredCost : 5;
+  const isAdmin = user?.role === "admin";
+  const configuredUserCost = Number.isInteger(configuredCost) && configuredCost >= 0 ? configuredCost : 5;
+  const cost = isAdmin ? 0 : configuredUserCost;
   const canUseSaved = Boolean(profile?.hasResume);
   const selectedTemplate = templates.find(template => template._id === selectedTemplateId) || generatedTemplate;
 
@@ -129,11 +131,11 @@ export default function ResumeBuilder() {
       setError("The resume builder is currently disabled.");
       return;
     }
-    if (credits <= 0) {
+    if (!isAdmin && credits <= 0) {
       goToCreditPlans(navigate, "You are out of credits. Choose a plan to continue.");
       return;
     }
-    if (credits < cost) {
+    if (!isAdmin && credits < cost) {
       goToCreditPlans(navigate, `You need ${cost} credits to generate a resume. Choose a plan to continue.`);
       return;
     }
@@ -168,7 +170,7 @@ export default function ResumeBuilder() {
       setCredits(response.creditsRemaining);
       updateCredits(response.creditsRemaining);
       setNoticeType("success");
-      setNotice(`${response.message} ${response.creditsUsed} credits used.`);
+      setNotice(`${response.message} ${response.creditsUsed ? `${response.creditsUsed} credits used.` : "No credits used."}`);
     } catch (requestError) {
       if (isInsufficientCreditsError(requestError)) {
         goToCreditPlans(navigate, requestError.response?.data?.message);
@@ -271,8 +273,8 @@ export default function ResumeBuilder() {
             <label>Job description <span>Optional</span><textarea rows={4} maxLength={5000} value={jobDescription} onChange={event => setJobDescription(event.target.value)} placeholder="Paste a job description to tailor your resume." /></label>
           </div>
           <div className="resume-generate-footer">
-            <p>{feature?.enabled === false ? "The resume builder is currently disabled." : `Generating a draft uses ${cost} credits.`}</p>
-            <div>{(credits <= 0 || credits < cost) && <Link to="/billing">Get credits</Link>}<button type="submit" disabled={generating || !settingsReady || feature?.enabled === false}>{generating ? "Generating…" : "Generate resume"}<FiArrowUpRight aria-hidden="true" /></button></div>
+            <p>{feature?.enabled === false ? "The resume builder is currently disabled." : isAdmin ? "Admin accounts can use this feature without credits." : `Generating a draft uses ${cost} credits.`}</p>
+            <div>{!isAdmin && (credits <= 0 || credits < cost) && <Link to="/billing">Get credits</Link>}<button type="submit" disabled={generating || !settingsReady || feature?.enabled === false}>{generating ? "Generating…" : "Generate resume"}<FiArrowUpRight aria-hidden="true" /></button></div>
           </div>
         </form>
       </section>}
@@ -282,7 +284,7 @@ export default function ResumeBuilder() {
           <div><p className="resume-builder-eyebrow">YOUR DRAFT</p><h2>Edit and review</h2><p>Using the <strong>{selectedTemplate?.name || "standard Modern"}</strong> layout. Your changes stay in this session.</p></div>
           <div className="resume-workspace-actions">
             <button type="button" className="resume-secondary-button" onClick={downloadPdf} disabled={downloading}><FiDownload aria-hidden="true" /> {downloading ? "Preparing PDF…" : "Download PDF"}</button>
-            <button type="button" className="resume-secondary-button" onClick={() => { setResume(null); setGeneratedTemplate(null); setNotice(""); }}><FiRefreshCw aria-hidden="true" /> New draft ({cost} credits)</button>
+            <button type="button" className="resume-secondary-button" onClick={() => { setResume(null); setGeneratedTemplate(null); setNotice(""); }}><FiRefreshCw aria-hidden="true" /> New draft ({isAdmin ? "no credits" : `${cost} credits`})</button>
           </div>
         </div>
         <div className="resume-editor-preview">
