@@ -100,6 +100,31 @@ const Home = () => {
   </div>
 </div>
 
+      <section className="studio-hero" aria-labelledby="studio-hero-title">
+        <div className="studio-hero-copy">
+          <span className="studio-kicker">INTERVIEW STUDIO / AI CAREER WORKSPACE</span>
+          <h2 id="studio-hero-title">Prepare. Practice.<br/><em>Own the interview.</em></h2>
+          <p>Build a tailored interview strategy, rehearse with an AI interviewer, and turn every session into measurable progress.</p>
+          <div className="studio-hero-actions">
+            <button type="button" className="studio-cta" onClick={() => document.getElementById("jobDescription")?.focus()}>Build my interview plan <span>↗</span></button>
+            <button type="button" className="studio-ghost" onClick={() => navigate("/mock-interview")}>Start AI mock interview</button>
+          </div>
+          <div className="studio-proof"><span><b>01</b> Personal strategy</span><span><b>02</b> Live practice</span><span><b>03</b> Actionable feedback</span></div>
+        </div>
+        <div className="studio-hero-visual" aria-hidden="true">
+          <div className="studio-orbit orbit-one"></div><div className="studio-orbit orbit-two"></div>
+          <div className="studio-glow"></div>
+          <div className="studio-visual-window">
+            <div className="studio-window-top"><span className="studio-window-dots">● ● ●</span><span>PERFORMANCE OVERVIEW</span><span className="studio-live">● LIVE</span></div>
+            <div className="studio-score"><div><small>INTERVIEW READINESS</small><strong>84<span>%</span></strong><label>Strong foundation · keep improving</label></div><div className="studio-ring"><span>84%</span></div></div>
+            <div className="studio-bars"><div><span>Technical skills</span><i><b style={{width:"88%"}}></b></i><strong>88</strong></div><div><span>Communication</span><i><b style={{width:"76%"}}></b></i><strong>76</strong></div><div><span>Problem solving</span><i><b style={{width:"82%"}}></b></i><strong>82</strong></div></div>
+            <div className="studio-window-foot"><span>✦ AI insights ready</span><span>YOUR NEXT STEP <b>→</b></span></div>
+          </div>
+          <div className="studio-float-card float-top"><span>✦</span><div><b>Personalized by AI</b><small>Built around your role</small></div></div>
+          <div className="studio-float-card float-bottom"><span>↗</span><div><b>Progress that compounds</b><small>Practice · Review · Improve</small></div></div>
+        </div>
+      </section>
+
       {pageError && <p className="home-error" role="alert">{pageError}</p>}
 
       {/* Main Content */}

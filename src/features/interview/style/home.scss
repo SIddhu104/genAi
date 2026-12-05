@@ -818,12 +818,3 @@ $font-family:
     }
   }
 }
-
-
-/* Layout finish: consistent with the app-wide jet/smoke/cherry system */
-.home { background:radial-gradient(ellipse at 8% 0%,rgba(225,29,72,.10),transparent 32rem),var(--app-bg); }
-.home .interview-input-group { background:linear-gradient(145deg,#1a1b20,#141519); border-color:var(--border-strong); }
-.home .primary-button.button { background:linear-gradient(135deg,#f43f5e,#be123c); color:#fff; box-shadow:0 8px 24px rgba(225,29,72,.18); }
-.home .file-label { background:rgba(225,29,72,.07); border-color:rgba(225,29,72,.34); color:#fda4af; }
-.home textarea { background:#0f1013; border-color:#34353c; }
-.reports-section .report-card:hover { border-color:rgba(225,29,72,.42); }

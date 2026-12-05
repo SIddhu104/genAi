@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FiArrowLeft, FiCheckCircle, FiFileText, FiUploadCloud, FiZap } from "react-icons/fi";
-import { getProfilefunc, saveResumeProfilefunc, deleteMyAccountfunc } from "../services/auth.api.js";
+import { getProfilefunc, saveResumeProfilefunc } from "../services/auth.api.js";
 import { useAuth } from "../Hooks/useAuth.js";
 import "../style/profile.scss";
 
@@ -10,7 +10,6 @@ const requestMessage = (error, fallback) =>
 
 export default function Profile() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const fileInput = useRef(null);
   const [profile, setProfile] = useState(null);
   const [file, setFile] = useState(null);
@@ -134,14 +133,6 @@ export default function Profile() {
         <p className="profile-privacy-note">
           The PDF is processed into text for question generation. The mock interview uses your saved resume and does not ask you to paste it again.
         </p>
-      </section>
-      <section className="profile-danger-zone">
-        <div><h2>Delete account</h2><p>This permanently removes your account and profile. This action cannot be undone.</p></div>
-        <button type="button" className="profile-delete-button" onClick={async () => {
-          if (!window.confirm("Delete your account permanently? This cannot be undone.")) return;
-          try { await deleteMyAccountfunc(); localStorage.removeItem("token"); navigate("/login", { replace: true }); }
-          catch (e) { setError(requestMessage(e, "Could not delete account.")); }
-        }}>Delete my account</button>
       </section>
     </main>
   );

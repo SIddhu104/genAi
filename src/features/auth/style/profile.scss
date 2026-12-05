@@ -243,15 +243,3 @@
 @keyframes profile-spin {
   to { transform: rotate(360deg); }
 }
-
-.profile-danger-zone {
-  width: min(100%, 720px); margin: 1.25rem auto 3rem; padding: 1.25rem 1.5rem;
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  border: 1px solid rgba(225,29,72,.32); border-radius: 16px;
-  background: linear-gradient(120deg, rgba(225,29,72,.07), rgba(23,24,28,.9));
-}
-.profile-danger-zone h2 { margin: 0 0 .35rem; font-size: 1rem; }
-.profile-danger-zone p { margin: 0; color: #b7b8bf; font-size: .86rem; }
-.profile-delete-button { flex: 0 0 auto; border: 1px solid rgba(225,29,72,.45); background: #be123c; color: #fff; border-radius: 9px; padding: .7rem 1rem; font-weight: 700; cursor: pointer; }
-.profile-delete-button:hover { background: #e11d48; }
-@media (max-width: 600px) { .profile-danger-zone { flex-direction: column; align-items: stretch; } }

@@ -248,19 +248,3 @@
   .platform-topbar nav { justify-content: flex-start; }
   .admin-panel-heading { align-items: flex-start; flex-direction: column; }
 }
-
-/* Admin interface: unified smoked surfaces and cherry-red action accents */
-.admin-page { background: #0b0b0d; color: #f5f5f6; }
-.admin-page .platform-topbar { border-color: rgba(190,192,199,.14); }
-.admin-page .platform-section { max-width: 1280px; margin-inline: auto; }
-.admin-page .platform-section h1 { letter-spacing: -.04em; font-size: clamp(2rem, 4vw, 3rem); }
-.admin-page button, .admin-page input, .admin-page select, .admin-page textarea { border-radius: 10px; }
-.admin-page button { cursor: pointer; }
-.admin-page button:hover { border-color: rgba(225,29,72,.42); }
-.admin-page input, .admin-page select, .admin-page textarea { background: #0f1013; border: 1px solid #34353c; color: #f5f5f6; }
-.admin-page table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 12px; }
-.admin-page th { background: #222329; color: #c7c8ce; }
-.admin-page td { border-color: rgba(190,192,199,.12); }
-.admin-page .platform-eyebrow { color: #fb7185; letter-spacing: .16em; }
-
-.admin-free-access { display:inline-flex; padding:.8rem 1rem; border:1px solid rgba(225,29,72,.35); border-radius:12px; background:rgba(225,29,72,.08); color:#fda4af; }
