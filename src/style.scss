@@ -387,5 +387,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mock-hero-stat,.mock-setup-card,.mock-session,.mock-results,.mock-question-card,.mock-answer-card,.mock-results-card{background:#fff!important;border-color:#e2e8f0!important;color:#172033!important;box-shadow:0 5px 18px #17203308!important}
 .mock-page input,.mock-page textarea,.mock-page select{background:#fff!important;color:#172033!important;border-color:#d8e1ed!important}
 .mock-page button[type=submit],.mock-primary-button,.mock-submit-button{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
-.mock-page .difficulty-option.selected,.mock-page .category-tab.active{background:#eff6ff!important;border-color:#93c5fd!important;color:#1d4ed8!important}
+.mock-page .mock-difficulty-option.selected,.mock-page .mock-category-tab.active{background:#eff6ff!important;border-color:#93c5fd!important;color:#1d4ed8!important}
 .mock-page .mock-results strong,.mock-page .mock-score{color:#2563eb!important}
+.mock-page .mock-progress-card,.mock-page .mock-question-nav,.mock-page .mock-question-card,.mock-page .mock-score-card,.mock-page .mock-summary-stat,.mock-page .mock-feedback-card,.mock-page .mock-review-item,.mock-page .mock-roadmap-card{background:#fff!important;border-color:#e2e8f0!important;color:#172033!important}
+.mock-page .mock-field>span,.mock-page .mock-difficulty legend,.mock-page .mock-difficulty-label,.mock-page .mock-nav-heading h3,.mock-page .mock-question-card h3,.mock-page .mock-answer-field{color:#172033!important}
+.mock-page .mock-progress-copy,.mock-page .mock-question-meta,.mock-page .mock-nav-heading span,.mock-page .mock-nav-legend,.mock-page .mock-answer-tools{color:#475569!important}

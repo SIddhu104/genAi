@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiCheck, FiFileText, FiPlus, FiPrinter, FiRefreshCw, FiUploadCloud } from "react-icons/fi";
 import { getProfilefunc } from "../../auth/services/auth.api.js";
+import { useAuth } from "../../auth/Hooks/useAuth.js";
 import { generateResumeBuilderDraft } from "../services/interview.api.js";
 import { getCredits, getFeaturePricing, getResumeFormat } from "../../../shared/platform.api.js";
 import "./resume-builder.scss";
@@ -22,6 +23,7 @@ const emptyResume = {
 const splitLines = value => String(value || "").split("\n").map(line => line.trim()).filter(Boolean);
 
 export default function ResumeBuilder() {
+  const { updateCredits } = useAuth();
   const [profile, setProfile] = useState(null);
   const [format, setFormat] = useState(null);
   const [feature, setFeature] = useState(null);
@@ -110,6 +112,7 @@ export default function ResumeBuilder() {
       const response = await generateResumeBuilderDraft(formData);
       setResume(response.resume);
       setCredits(response.creditsRemaining);
+      updateCredits(response.creditsRemaining);
       setNotice(`${response.message} ${response.creditsUsed} credits used.`);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Could not generate your resume draft.");

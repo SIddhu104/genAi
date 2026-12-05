@@ -73,8 +73,8 @@ export default function Billing() {
             const featureLabels = (plan.features || []).map(key => ({
               interview_report: "Interview reports",
               resume_creation: "AI resume creation",
-              mock_interview: "Mock interview generation",
-              mock_evaluation: "Mock interview evaluation",
+              mock_interview: "AI mock interview (questions and evaluation)",
+              mock_evaluation: "Mock interview evaluation (included with mock interview)",
             }[key] || key));
             return (
               <article className={`platform-plan-card ${index === 1 ? "featured" : ""}`} key={plan._id}>

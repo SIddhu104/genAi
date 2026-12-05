@@ -11,6 +11,7 @@ import {
   FiZap,
 } from "react-icons/fi";
 import { getProfilefunc } from "../../auth/services/auth.api.js";
+import { useAuth } from "../../auth/Hooks/useAuth.js";
 import { createMockInterview, submitMockInterview } from "../services/interview.api.js";
 import "../style/mock-interview.scss";
 
@@ -24,6 +25,7 @@ const errorMessage = (error, fallback) =>
   error.response?.data?.message || error.message || fallback;
 
 export default function MockInterview() {
+  const { updateCredits } = useAuth();
   const [jobRole, setJobRole] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [jobDescription, setJobDescription] = useState("");
@@ -85,6 +87,7 @@ export default function MockInterview() {
         difficulty,
         jobDescription: jobDescription.trim(),
       });
+      if (Number.isFinite(data?.creditsRemaining)) updateCredits(data.creditsRemaining);
       const generatedQuestions = data?.mockInterview?.questions || [];
       const countFor = category => generatedQuestions.filter(question => question.category === category).length;
       const hasExpectedQuestions = generatedQuestions.length === 60

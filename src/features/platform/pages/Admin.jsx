@@ -21,7 +21,7 @@ const createEmptyPlanForm = () => ({
   credits: "100",
   price: "99",
   currency: "inr",
-  features: ["interview_report", "resume_creation", "mock_interview", "mock_evaluation"],
+  features: ["interview_report", "resume_creation", "mock_interview"],
 });
 
 const formatPlanPrice = (priceMinor, currency) => new Intl.NumberFormat(undefined, {
@@ -492,8 +492,7 @@ export default function Admin() {
               {[
                 ["interview_report", "Interview reports"],
                 ["resume_creation", "AI resume creation"],
-                ["mock_interview", "Mock interview generation"],
-                ["mock_evaluation", "Mock interview evaluation"],
+                ["mock_interview", "AI mock interview (questions and evaluation)"],
               ].map(([key, label]) => <label key={key}><input type="checkbox" checked={planForm.features.includes(key)} onChange={event => setPlanForm({
                 ...planForm,
                 features: event.target.checked

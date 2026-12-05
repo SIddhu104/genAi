@@ -7,7 +7,13 @@ import {
 } from "react-icons/fi";
 import { getProfilefunc, saveResumeProfilefunc, deleteAccountfunc } from "../services/auth.api.js";
 import { useAuth } from "../Hooks/useAuth.js";
-import { getAllInterviewReports, getMockInterviews, getMockInterview } from "../../interview/services/interview.api.js";
+import {
+  getAllInterviewReports,
+  getMockInterviews,
+  getMockInterview,
+  deleteInterviewReport,
+  deleteMockInterview,
+} from "../../interview/services/interview.api.js";
 import { getNotifications, markNotificationRead } from "../../../shared/platform.api.js";
 import "../style/profile.scss";
 
@@ -40,6 +46,7 @@ export default function Profile() {
   const [mocks, setMocks] = useState([]);
   const [selectedMock, setSelectedMock] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [deletingHistoryId, setDeletingHistoryId] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -99,6 +106,41 @@ export default function Profile() {
       setSelectedMock(response.mockInterview || response.interview || mock);
     } catch {
       setSelectedMock(mock);
+    }
+  };
+
+  const removeReport = async report => {
+    const title = report.title || "this interview report";
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    setError("");
+    setNotice("");
+    setDeletingHistoryId(report._id);
+    try {
+      await deleteInterviewReport(report._id);
+      setReports(items => items.filter(item => item._id !== report._id));
+      setNotice("Interview report deleted.");
+    } catch (requestError) {
+      setError(requestMessage(requestError, "Could not delete the interview report."));
+    } finally {
+      setDeletingHistoryId(null);
+    }
+  };
+
+  const removeMock = async mock => {
+    const title = mock.jobRole || "this mock interview";
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    setError("");
+    setNotice("");
+    setDeletingHistoryId(mock._id);
+    try {
+      await deleteMockInterview(mock._id);
+      setMocks(items => items.filter(item => item._id !== mock._id));
+      setSelectedMock(current => current?._id === mock._id ? null : current);
+      setNotice("Mock interview deleted.");
+    } catch (requestError) {
+      setError(requestMessage(requestError, "Could not delete the mock interview."));
+    } finally {
+      setDeletingHistoryId(null);
     }
   };
 
@@ -179,13 +221,13 @@ export default function Profile() {
           {active === "reports" && <section className="profile-history-section">
             <div className="profile-history-heading"><div><h2>Saved interview strategies</h2><p>Generated reports with match scores and next steps.</p></div><span>{reports.length} reports</span></div>
             {loading ? <div className="profile-empty">Loading your reports…</div> : reports.length === 0 ? <div className="profile-empty"><FiClipboard /><strong>No reports yet</strong><p>Your generated interview strategies will appear here.</p><Link to="/">Build an interview plan <FiExternalLink /></Link></div> :
-              <div className="profile-history-grid">{reports.map(report => <Link key={report._id} to={`/interview/${report._id}`} className="profile-history-card"><div className="profile-history-card-top"><span className="profile-history-icon"><FiClipboard /></span><b className="profile-score">{report.matchScore ?? "—"}{report.matchScore != null ? "%" : ""}</b></div><h3>{report.title || "Interview strategy report"}</h3><p>{report.jobDescription?.slice(0,110) || "Personalized preparation report"}{report.jobDescription?.length > 110 ? "…" : ""}</p><footer><small>{new Date(report.createdAt).toLocaleDateString()}</small><strong>View report ↗</strong></footer></Link>)}</div>}
+              <div className="profile-history-grid">{reports.map(report => <article key={report._id} className="profile-history-card"><div className="profile-history-card-top"><span className="profile-history-icon"><FiClipboard /></span><b className="profile-score">{report.matchScore ?? "—"}{report.matchScore != null ? "%" : ""}</b></div><h3>{report.title || "Interview strategy report"}</h3><p>{report.jobDescription?.slice(0,110) || "Personalized preparation report"}{report.jobDescription?.length > 110 ? "…" : ""}</p><footer><small>{new Date(report.createdAt).toLocaleDateString()}</small><div className="profile-history-actions"><Link to={`/interview/${report._id}`}>View report <FiExternalLink /></Link><button type="button" className="profile-history-delete" onClick={() => removeReport(report)} disabled={deletingHistoryId === report._id} aria-label={`Delete ${report.title || "interview report"}`}><FiTrash2 />{deletingHistoryId === report._id ? "Deleting…" : "Delete"}</button></div></footer></article>)}</div>}
           </section>}
 
           {active === "mock" && <section className="profile-history-section">
             <div className="profile-history-heading"><div><h2>Mock interview sessions</h2><p>Practice history and evaluation summaries.</p></div><span>{mocks.length} sessions</span></div>
             {loading ? <div className="profile-empty">Loading your mock interview history…</div> : mocks.length === 0 ? <div className="profile-empty"><FiTarget /><strong>No mock interviews yet</strong><p>Completed sessions and scores will be listed here.</p><Link to="/mock-interview">Start your first mock interview <FiExternalLink /></Link></div> :
-              <div className="profile-mock-list">{mocks.map(mock => <article className="profile-mock-history" key={mock._id}><button className="profile-mock-history-toggle" onClick={() => showMockDetails(mock)}><span className="profile-history-icon"><FiTarget /></span><span className="profile-mock-title"><strong>{mock.jobRole || "Mock interview"}</strong><small>{new Date(mock.createdAt).toLocaleDateString()} · {mock.difficulty || "Medium"} · {mock.status || "Session"}</small></span><b className="profile-score">{mock.totalScore != null ? `${mock.totalScore}%` : "In progress"}</b><FiChevronDown /></button>{selectedMock?._id === mock._id && <div className="profile-mock-detail"><div><strong>Score</strong><span>{mock.totalScore != null ? `${mock.totalScore}%` : "Not evaluated"}</span></div><div><strong>Strengths</strong><p>{(selectedMock.strengths || mock.strengths || []).join(" · ") || "Feedback will be available after submission."}</p></div><div><strong>Areas to improve</strong><p>{(selectedMock.weaknesses || mock.weaknesses || []).join(" · ") || "No feedback recorded yet."}</p></div>{(selectedMock.answers || mock.answers || []).length > 0 && <div><strong>Answer feedback</strong>{(selectedMock.answers || mock.answers).map((answer, index) => <p key={answer.questionId || index}><b>{answer.question || `Answer ${index + 1}`}:</b> {answer.feedback || "No feedback"}</p>)}</div>}</div>}</article>)}</div>}
+              <div className="profile-mock-list">{mocks.map(mock => <article className="profile-mock-history" key={mock._id}><div className="profile-mock-history-header"><button className="profile-mock-history-toggle" onClick={() => showMockDetails(mock)}><span className="profile-history-icon"><FiTarget /></span><span className="profile-mock-title"><strong>{mock.jobRole || "Mock interview"}</strong><small>{new Date(mock.createdAt).toLocaleDateString()} · {mock.difficulty || "Medium"} · {mock.status || "Session"}</small></span><b className="profile-score">{mock.totalScore != null ? `${mock.totalScore}%` : "In progress"}</b><FiChevronDown /></button><button type="button" className="profile-mock-delete" onClick={() => removeMock(mock)} disabled={deletingHistoryId === mock._id} aria-label={`Delete ${mock.jobRole || "mock interview"}`}><FiTrash2 />{deletingHistoryId === mock._id ? "Deleting…" : "Delete"}</button></div>{selectedMock?._id === mock._id && <div className="profile-mock-detail"><div><strong>Score</strong><span>{mock.totalScore != null ? `${mock.totalScore}%` : "Not evaluated"}</span></div><div><strong>Strengths</strong><p>{(selectedMock.strengths || mock.strengths || []).join(" · ") || "Feedback will be available after submission."}</p></div><div><strong>Areas to improve</strong><p>{(selectedMock.weaknesses || mock.weaknesses || []).join(" · ") || "No feedback recorded yet."}</p></div>{(selectedMock.answers || mock.answers || []).length > 0 && <div><strong>Answer feedback</strong>{(selectedMock.answers || mock.answers).map((answer, index) => <p key={answer.questionId || index}><b>{answer.question || `Answer ${index + 1}`}:</b> {answer.feedback || "No feedback"}</p>)}</div>}</div>}</article>)}</div>}
           </section>}
         </section>
       </div>

@@ -1,10 +1,14 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { AuthContext } from "../auth.context.jsx";
 import { loginfunc, registerfunc, logoutfunc } from "../services/auth.api.js";
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within AuthProvider");
   const { user, setUser, loading, setLoading } = context;
+  const updateCredits = useCallback(credits => {
+    if (!Number.isFinite(credits) || credits < 0) return;
+    setUser(current => current ? { ...current, credits } : current);
+  }, [setUser]);
   const handleLogin = async ({ email, password }) => {
     setLoading(true);
     try {
@@ -24,5 +28,5 @@ export const useAuth = () => {
     try { await logoutfunc(); }
     finally { localStorage.removeItem("token"); setUser(null); setLoading(false); }
   };
-  return { user, loading, handleLogin, handleRegister, handleLogout };
+  return { user, loading, handleLogin, handleRegister, handleLogout, updateCredits };
 };

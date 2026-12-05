@@ -579,3 +579,70 @@
   .profile-main { padding:12px 0; }
   .profile-card,.profile-history-section { padding:14px; }
 }
+.profile-history-actions {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.profile-history-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: #2563eb;
+  font-size: .7rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.profile-history-delete,.profile-mock-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .45rem .6rem;
+  border: 1px solid #fecdd3;
+  border-radius: 7px;
+  background: #fff1f2;
+  color: #be123c;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.profile-history-delete:disabled,.profile-mock-delete:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+.profile-mock-history-header {
+  display: flex;
+  align-items: stretch;
+  gap: .6rem;
+  padding: .45rem;
+  background: #f8fbff;
+}
+.profile-mock-history-header .profile-mock-history-toggle {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  padding: .45rem;
+  background: transparent !important;
+}
+.profile-mock-delete {
+  align-self: center;
+  flex: 0 0 auto;
+}
+@media (max-width: 520px) {
+  .profile-history-card footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .profile-history-actions {
+    flex-wrap: wrap;
+  }
+  .profile-mock-history-header {
+    gap: .25rem;
+    padding: .35rem;
+  }
+  .profile-mock-delete {
+    padding: .4rem;
+  }
+}

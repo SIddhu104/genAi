@@ -1,10 +1,12 @@
 import {getAllInterviewReports,getInterviewReportById,generateInterviewReport,generateResumePdf} from '../services/interview.api.js'
 import {useCallback, useContext} from 'react'
 import {InterviewContext} from '../context/interview.context.jsx'
+import { useAuth } from '../../auth/Hooks/useAuth.js'
 
 
 export const useInterview = () => {
   const context = useContext(InterviewContext)
+  const { updateCredits } = useAuth()
 
 
   if(!context){
@@ -17,6 +19,7 @@ export const useInterview = () => {
     setLoading(true)
     try{
       const data = await generateInterviewReport({selfDescription,jobDescription,resumeFile})
+      if (Number.isFinite(data?.creditsRemaining)) updateCredits(data.creditsRemaining)
       if (data?.interviewReport) {
         setReport(data.interviewReport)
       }
@@ -27,7 +30,7 @@ export const useInterview = () => {
     }finally{
       setLoading(false)
     }
-  }, [setLoading, setReport])
+  }, [setLoading, setReport, updateCredits])
 
   const fetchReportById = useCallback(async(id)=>{
         setLoading(true)
@@ -68,6 +71,7 @@ export const useInterview = () => {
 
     try {
       const data = await generateResumePdf({ interviewReportId })
+      if (Number.isFinite(data?.creditsRemaining)) updateCredits(data.creditsRemaining)
       if (data?.html) {
         const iframe = document.createElement("iframe");
         iframe.style.position = "fixed";
@@ -99,7 +103,7 @@ export const useInterview = () => {
     } finally {
       setLoading(false)
     }
-  }, [setLoading])
+  }, [setLoading, updateCredits])
 
 
 return  {loading, report,  reports, generateReport, fetchReportById, getAllReports,getResumepdf}    
