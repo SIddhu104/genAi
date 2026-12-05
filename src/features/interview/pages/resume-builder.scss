@@ -449,6 +449,113 @@
   background: #f8fafc;
 }
 
+.resume-template-options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.resume-template-options legend {
+  margin-bottom: .7rem;
+  color: #334155;
+  font-size: .84rem;
+  font-weight: 750;
+}
+.resume-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: .75rem;
+}
+.resume-template-choice {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: .75rem;
+  background: #fff;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.resume-template-choice:hover {
+  border-color: #93c5fd;
+  transform: translateY(-1px);
+}
+.resume-template-choice:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .28);
+  outline-offset: 2px;
+}
+.resume-template-choice.selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .14);
+}
+.resume-template-choice img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #f1f5f9;
+}
+.resume-template-choice > span {
+  display: grid;
+  gap: .25rem;
+  padding: .65rem .7rem;
+}
+.resume-template-choice strong {
+  overflow: hidden;
+  color: #172033;
+  font-size: .78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.resume-template-choice small {
+  color: #64748b;
+  font-size: .68rem;
+  text-transform: capitalize;
+}
+.resume-template-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: .85rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: .65rem;
+  color: #64748b;
+  font-size: .8rem;
+}
+.resume-workspace-actions .resume-secondary-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+.resume-print-root.layout-classic {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.resume-print-root.layout-classic > header {
+  border-color: #334155;
+  text-align: left;
+}
+.resume-print-root.layout-classic section h2 {
+  border-color: #94a3b8;
+  color: #172033;
+}
+.resume-print-root.layout-sidebar > header {
+  margin: -1.5rem -1.5rem 0;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: .5rem .5rem 0 0;
+  background: #1e3a8a;
+  color: #fff;
+  text-align: left;
+}
+.resume-print-root.layout-sidebar > header p {
+  color: #e2e8f0;
+}
+.resume-print-root.layout-sidebar section h2 {
+  border-color: #cbd5e1;
+  color: #1e3a8a;
+}
+.resume-print-root.layout-sidebar .resume-print-skills {
+  color: #1e3a8a;
+}
+
 @media print {
   @page { margin: 14mm; }
   body, #root, .app-shell { background: #fff !important; }

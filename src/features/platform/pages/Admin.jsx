@@ -11,7 +11,7 @@ import {
   getSupportTickets, replyToSupportTicket, updateAdminContent, updateAdminFeature,
   getAdminAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getAdminPayments,
   updateAdminUser, updatePlan, updateSupportTicket, sendAdminEmail, sendAdminVerificationEmail, getNotifications, markNotificationRead,
-  getAdminResumeFormat, updateAdminResumeFormat,
+  getAdminResumeTemplates, createAdminResumeTemplate, deleteAdminResumeTemplate,
 } from "../../../shared/platform.api.js";
 import "./platform.scss";
 
@@ -39,7 +39,7 @@ const sections = [
   { slug: "plans", label: "Plans", icon: FiLayers },
   { slug: "features", label: "Features", icon: FiActivity },
   { slug: "pages", label: "Pages", icon: FiFileText },
-  { slug: "resume-format", label: "Resume Format", icon: FiFileText },
+  { slug: "resume-format", label: "Resume Templates", icon: FiFileText },
   { slug: "announcements", label: "Announcements", icon: FiBell },
   { slug: "support", label: "Contact Inbox", icon: FiInbox },
 ];
@@ -59,13 +59,19 @@ export default function Admin() {
   const [features, setFeatures] = useState([]);
   const [pages, setPages] = useState([]);
   const [pageSelection, setPageSelection] = useState("about");
-  const [resumeFormat, setResumeFormat] = useState({ title: "Modern ATS Resume", body: "" });
+  const [resumeTemplates, setResumeTemplates] = useState([]);
+  const [resumeTemplateForm, setResumeTemplateForm] = useState({ name: "", layout: "modern" });
+  const [resumeTemplateSaving, setResumeTemplateSaving] = useState(false);
+  const [deletingResumeTemplateId, setDeletingResumeTemplateId] = useState("");
   const [announcements, setAnnouncements] = useState([]);
   const [adminPayments, setAdminPayments] = useState([]);
   const [paymentSearch, setPaymentSearch] = useState("");
   const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", active: true });
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
+  const [ticketComposeOpen, setTicketComposeOpen] = useState(false);
+  const [ticketEmailDraft, setTicketEmailDraft] = useState({ to: "", subject: "", message: "" });
+  const [ticketEmailSending, setTicketEmailSending] = useState(false);
   const [ticketSearch, setTicketSearch] = useState("");
   const [reply, setReply] = useState("");
   const [userForm, setUserForm] = useState({ username: "", email: "" });
@@ -100,7 +106,7 @@ export default function Admin() {
   const loadPlans = useCallback(async () => setPlans((await getAdminPlans()).plans || []), []);
   const loadFeatures = useCallback(async () => setFeatures((await getAdminFeatures()).features || []), []);
   const loadPages = useCallback(async () => setPages((await getAdminContent()).content || []), []);
-  const loadResumeFormat = useCallback(async () => setResumeFormat((await getAdminResumeFormat()).format || { title: "", body: "" }), []);
+  const loadResumeTemplates = useCallback(async () => setResumeTemplates((await getAdminResumeTemplates()).templates || []), []);
   const loadAnnouncements = useCallback(async () => setAnnouncements((await getAdminAnnouncements()).announcements || []), []);
   const loadPayments = useCallback(async () => setAdminPayments((await getAdminPayments()).payments || []), []);
   const loadTickets = useCallback(async () => setTickets((await getSupportTickets()).tickets || []), []);
@@ -136,14 +142,14 @@ export default function Admin() {
       if (active === "Overview" || active === "Announcements") requests.push(loadAnnouncements());
       if (active === "Overview" || active === "Contact Inbox") requests.push(loadTickets());
       if (active === "Pages") requests.push(loadPages());
-      if (active === "Resume Format") requests.push(loadResumeFormat());
+      if (active === "Resume Templates") requests.push(loadResumeTemplates());
       await Promise.all(requests);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Could not load admin data.");
     } finally {
       setLoading(false);
     }
-  }, [active, accountPage, accountSearch, loadUsers, loadOverviewAccounts, loadPlans, loadFeatures, loadPages, loadResumeFormat, loadTickets, loadAnnouncements, loadPayments]);
+  }, [active, accountPage, accountSearch, loadUsers, loadOverviewAccounts, loadPlans, loadFeatures, loadPages, loadResumeTemplates, loadTickets, loadAnnouncements, loadPayments]);
 
   useEffect(() => {
     let active = true;
@@ -209,9 +215,57 @@ export default function Admin() {
     return response.message || "Verification email sent.";
   });
   const openTicket = async id => {
+    setTicketComposeOpen(false);
     try { setSelectedTicket((await getSupportTicket(id)).ticket); }
     catch (requestError) { setError(requestError.response?.data?.message || "Could not load support thread."); }
   };
+  const startTicketEmail = ticket => {
+    setTicketEmailDraft({
+      to: ticket.email,
+      subject: `Re: ${ticket.subject}`.slice(0, 160),
+      message: "",
+    });
+    setTicketComposeOpen(true);
+  };
+  const sendTicketEmail = async event => {
+    event.preventDefault();
+    setTicketEmailSending(true);
+    try {
+      await run(async () => {
+        const response = await sendAdminEmail(ticketEmailDraft);
+        setTicketComposeOpen(false);
+        setTicketEmailDraft({ to: selectedTicket.email, subject: "", message: "" });
+        return response.message || "Email sent.";
+      });
+    } finally {
+      setTicketEmailSending(false);
+    }
+  };
+  const saveResumeTemplate = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setResumeTemplateSaving(true);
+    try {
+      await run(async () => {
+        await createAdminResumeTemplate(formData);
+        form.reset();
+        setResumeTemplateForm({ name: "", layout: "modern" });
+        return "Resume template added.";
+      });
+    } finally {
+      setResumeTemplateSaving(false);
+    }
+  };
+  const removeResumeTemplate = id => run(async () => {
+    setDeletingResumeTemplateId(id);
+    try {
+      const response = await deleteAdminResumeTemplate(id);
+      return response.message || "Resume template deleted.";
+    } finally {
+      setDeletingResumeTemplateId("");
+    }
+  });
   const removePlan = id => run(async () => {
     setDeletingPlanId(id);
     try {
@@ -552,21 +606,24 @@ export default function Admin() {
           </form>)}
         </section>}
 
-        {active === "Resume Format" && <section className="admin-panel admin-resume-format-panel">
-         <div className="admin-panel-heading"><div><h2>AI resume format</h2><p>These instructions guide the Gemini-generated resume draft for every member.</p></div></div>
-         <form className="admin-content-form" onSubmit={event => {
-           event.preventDefault();
-           run(async () => {
-             const response = await updateAdminResumeFormat(resumeFormat);
-             setResumeFormat(response.format);
-             return "Resume format saved.";
-           });
-         }}>
-           <label>Format name<input required maxLength={120} value={resumeFormat.title} onChange={event => setResumeFormat({ ...resumeFormat, title: event.target.value })} placeholder="e.g. Modern ATS Resume" /></label>
-           <label>Format instructions<textarea required maxLength={5000} rows={8} value={resumeFormat.body} onChange={event => setResumeFormat({ ...resumeFormat, body: event.target.value })} placeholder="Describe the section order, layout, and writing style Gemini should follow." /></label>
-           <p className="admin-format-note">AI output is returned as editable fields; these instructions guide structure and style, not fabricated candidate details.</p>
-           <button type="submit">Save resume format</button>
+        {active === "Resume Templates" && <section className="admin-panel admin-resume-format-panel">
+         <div className="admin-panel-heading"><div><h2>Resume templates</h2><p>Upload an image preview and choose the matching layout used in the editable resume and PDF.</p></div><span className="admin-count">{resumeTemplates.length} / 12 templates</span></div>
+         <form className="admin-content-form admin-resume-template-form" onSubmit={saveResumeTemplate}>
+           <label>Template name<input name="name" required maxLength={100} value={resumeTemplateForm.name} onChange={event => setResumeTemplateForm({ ...resumeTemplateForm, name: event.target.value })} placeholder="e.g. Modern blue" /></label>
+           <label>PDF layout<select name="layout" value={resumeTemplateForm.layout} onChange={event => setResumeTemplateForm({ ...resumeTemplateForm, layout: event.target.value })}><option value="modern">Modern</option><option value="classic">Classic</option><option value="sidebar">Sidebar</option></select></label>
+           <label>Template image<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required /></label>
+           <p className="admin-format-note">Use a PNG, JPEG, or WebP preview up to 1 MB. The selected layout is applied to the live resume and downloaded PDF.</p>
+           <button type="submit" disabled={resumeTemplateSaving || resumeTemplates.length >= 12}>{resumeTemplateSaving ? "Uploading…" : "Add template"}</button>
          </form>
+         <div className="admin-resume-template-list">
+           {resumeTemplates.map(template => <article key={template._id}>
+             <img src={template.previewImage} alt={`${template.name} template preview`} />
+             <div><h3>{template.name}</h3><p>{template.layout} layout</p><button type="button" className="table-action danger" disabled={Boolean(deletingResumeTemplateId)} onClick={() => {
+               if (window.confirm(`Delete the ${template.name} resume template?`)) removeResumeTemplate(template._id);
+             }}>{deletingResumeTemplateId === template._id ? "Deleting…" : "Delete template"}</button></div>
+           </article>)}
+           {resumeTemplates.length === 0 && <p className="admin-format-note">No resume templates yet. Add an image template so members can choose a design.</p>}
+         </div>
         </section>}
 
         {active === "Announcements" && <section className="admin-panel admin-announcements-panel">
@@ -603,10 +660,17 @@ export default function Admin() {
           </div>
           {selectedTicket && <div className="support-thread">
             <div className="admin-panel-heading"><div><h3>{selectedTicket.subject}</h3><p>{selectedTicket.name} · {selectedTicket.email}</p><small className="admin-record-id">Ticket ID: {selectedTicket._id}</small></div>
-              <div className="support-thread-actions"><button type="button" className="platform-secondary-button" onClick={() => composeEmailFor(selectedTicket.email)}><FiMail aria-hidden="true" /> Compose email</button><select aria-label="Ticket status" value={selectedTicket.status} onChange={event => run(async () => { const response = await updateSupportTicket(selectedTicket._id, event.target.value); setSelectedTicket({ ...selectedTicket, status: response.ticket.status }); return "Ticket status updated."; })}>
+              <div className="support-thread-actions"><button type="button" className="platform-secondary-button" onClick={() => startTicketEmail(selectedTicket)}><FiMail aria-hidden="true" /> Compose email</button><select aria-label="Ticket status" value={selectedTicket.status} onChange={event => run(async () => { const response = await updateSupportTicket(selectedTicket._id, event.target.value); setSelectedTicket({ ...selectedTicket, status: response.ticket.status }); return "Ticket status updated."; })}>
                 <option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option>
               </select></div>
             </div>
+            {ticketComposeOpen && <form className="support-compose-form" onSubmit={sendTicketEmail}>
+              <div className="support-compose-heading"><strong>Compose new email</strong><button type="button" onClick={() => setTicketComposeOpen(false)}>Cancel</button></div>
+              <label>To<input type="email" required maxLength={254} value={ticketEmailDraft.to} onChange={event => setTicketEmailDraft({ ...ticketEmailDraft, to: event.target.value })} /></label>
+              <label>Subject<input required maxLength={160} value={ticketEmailDraft.subject} onChange={event => setTicketEmailDraft({ ...ticketEmailDraft, subject: event.target.value })} /></label>
+              <label>Message<textarea required maxLength={10000} rows={5} value={ticketEmailDraft.message} onChange={event => setTicketEmailDraft({ ...ticketEmailDraft, message: event.target.value })} placeholder="Write a new email to this contact…" /></label>
+              <button type="submit" disabled={ticketEmailSending}>{ticketEmailSending ? "Sending…" : "Send email"}</button>
+            </form>}
             <div className="support-messages">{selectedTicket.messages?.map(message => <article key={message._id} className={message.sender}><small>{message.name || message.sender} · {new Date(message.createdAt).toLocaleString()}</small><p>{message.body}</p></article>)}</div>
             <form onSubmit={event => {
               event.preventDefault();

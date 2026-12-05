@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { FiArrowUpRight, FiCheck, FiFileText, FiPlus, FiPrinter, FiRefreshCw, FiUploadCloud } from "react-icons/fi";
+import { Link, useNavigate } from "react-router-dom";
+import { FiArrowUpRight, FiCheck, FiDownload, FiFileText, FiPlus, FiRefreshCw, FiUploadCloud } from "react-icons/fi";
 import { getProfilefunc } from "../../auth/services/auth.api.js";
 import { useAuth } from "../../auth/Hooks/useAuth.js";
-import { generateResumeBuilderDraft } from "../services/interview.api.js";
-import { getCredits, getFeaturePricing, getResumeFormat } from "../../../shared/platform.api.js";
+import { goToCreditPlans, isInsufficientCreditsError } from "../../../shared/credits.js";
+import { downloadResumeBuilderPdf, generateResumeBuilderDraft } from "../services/interview.api.js";
+import { getCredits, getFeaturePricing, getResumeTemplates } from "../../../shared/platform.api.js";
 import "./resume-builder.scss";
 
 const emptyResume = {
@@ -24,8 +25,10 @@ const splitLines = value => String(value || "").split("\n").map(line => line.tri
 
 export default function ResumeBuilder() {
   const { updateCredits } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
-  const [format, setFormat] = useState(null);
+  const [templates, setTemplates] = useState([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [feature, setFeature] = useState(null);
   const [credits, setCredits] = useState(0);
   const [source, setSource] = useState("saved");
@@ -35,18 +38,19 @@ export default function ResumeBuilder() {
   const [resume, setResume] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let active = true;
-    Promise.all([getProfilefunc(), getCredits(), getFeaturePricing(), getResumeFormat()])
-      .then(([profileData, creditData, pricingData, formatData]) => {
+    Promise.all([getProfilefunc(), getCredits(), getFeaturePricing(), getResumeTemplates()])
+      .then(([profileData, creditData, pricingData, templateData]) => {
         if (!active) return;
         setProfile(profileData.profile);
         setCredits(creditData.credits || 0);
         setFeature((pricingData.features || []).find(item => item.key === "resume_creation") || null);
-        setFormat(formatData.format || null);
+        setTemplates(templateData.templates || []);
         if (!profileData.profile?.hasResume) setSource("upload");
       })
       .catch(requestError => {
@@ -56,9 +60,10 @@ export default function ResumeBuilder() {
     return () => { active = false; };
   }, []);
 
-  const cost = Math.max(1, Number(feature?.credits || 5));
-  const canGenerate = Boolean(feature?.enabled !== false && credits >= cost);
+  const configuredCost = Number(feature?.credits);
+  const cost = Number.isInteger(configuredCost) && configuredCost >= 0 ? configuredCost : 5;
   const canUseSaved = Boolean(profile?.hasResume);
+  const selectedTemplate = templates.find(template => template._id === selectedTemplateId) || null;
 
   const updateResume = (field, value) => setResume(current => ({ ...current, [field]: value }));
   const updateEntry = (section, index, field, value) => setResume(current => ({
@@ -82,8 +87,20 @@ export default function ResumeBuilder() {
     event.preventDefault();
     setError("");
     setNotice("");
-    if (!canGenerate) {
-      setError(feature?.enabled === false ? "The resume builder is currently disabled." : `You need at least ${cost} credits to generate a resume.`);
+    if (feature?.enabled === false) {
+      setError("The resume builder is currently disabled.");
+      return;
+    }
+    if (credits <= 0) {
+      goToCreditPlans(navigate, "You are out of credits. Choose a plan to continue.");
+      return;
+    }
+    if (credits < cost) {
+      goToCreditPlans(navigate, `You need ${cost} credits to generate a resume. Choose a plan to continue.`);
+      return;
+    }
+    if (!selectedTemplateId || !selectedTemplate) {
+      setError("Choose a resume template before generating your draft.");
       return;
     }
     if (source === "saved" && !canUseSaved) {
@@ -106,18 +123,44 @@ export default function ResumeBuilder() {
     const formData = new FormData();
     formData.append("jobTitle", jobTitle);
     formData.append("jobDescription", jobDescription);
+    formData.append("templateId", selectedTemplateId);
     if (source === "upload" && file) formData.append("resume", file);
     setGenerating(true);
     try {
       const response = await generateResumeBuilderDraft(formData);
       setResume(response.resume);
+      setSelectedTemplateId(response.template._id);
       setCredits(response.creditsRemaining);
       updateCredits(response.creditsRemaining);
       setNotice(`${response.message} ${response.creditsUsed} credits used.`);
     } catch (requestError) {
+      if (isInsufficientCreditsError(requestError)) {
+        goToCreditPlans(navigate, requestError.response?.data?.message);
+        return;
+      }
       setError(requestError.response?.data?.message || "Could not generate your resume draft.");
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const downloadPdf = async () => {
+    if (!resume || !selectedTemplateId) return;
+    setError("");
+    setDownloading(true);
+    try {
+      const pdf = await downloadResumeBuilderPdf({ resume, templateId: selectedTemplateId });
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      const filename = String(resume.fullName || "resume").trim().replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "resume";
+      link.href = url;
+      link.download = `${filename}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not download the resume PDF.");
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -135,7 +178,7 @@ export default function ResumeBuilder() {
         <div>
           <p className="resume-builder-eyebrow"><FiFileText aria-hidden="true" /> CAREER TOOL</p>
           <h1>AI Resume Builder</h1>
-          <p>Turn your experience into a clear, ATS-friendly resume draft. Review every detail, make edits, then print or save it as a PDF.</p>
+          <p>Turn your experience into a clear, ATS-friendly resume draft. Review every detail, make edits, then download your finished resume as a PDF.</p>
         </div>
         <div className="resume-credit-badge"><span>{credits}</span><small>credits available</small></div>
       </header>
@@ -146,9 +189,25 @@ export default function ResumeBuilder() {
       {!resume && <section className="resume-generate-card">
         <div className="resume-card-heading">
           <div><span className="resume-step">01</span><div><h2>Start with your resume</h2><p>Choose your saved profile resume or upload a PDF for this draft.</p></div></div>
-          <span className="resume-format-chip">{format?.title || "Admin resume format"}</span>
+          <span className="resume-format-chip">{templates.length} template{templates.length === 1 ? "" : "s"} available</span>
         </div>
         <form className="resume-generate-form" onSubmit={generate}>
+          <fieldset className="resume-template-options">
+            <legend>Choose a resume template</legend>
+            <div className="resume-template-grid">
+              {templates.map(template => <button
+                type="button"
+                key={template._id}
+                className={`resume-template-choice${selectedTemplateId === template._id ? " selected" : ""}`}
+                aria-pressed={selectedTemplateId === template._id}
+                onClick={() => setSelectedTemplateId(template._id)}
+              >
+                <img src={template.previewImage} alt={`${template.name} resume template`} />
+                <span><strong>{template.name}</strong><small>{template.layout} layout</small></span>
+              </button>)}
+              {!templates.length && <p className="resume-template-empty">No resume templates are available yet. Please check back later.</p>}
+            </div>
+          </fieldset>
           <fieldset className="resume-source-options">
             <legend>Resume source</legend>
             <label className={!canUseSaved ? "disabled" : ""}>
@@ -168,16 +227,16 @@ export default function ResumeBuilder() {
           </div>
           <div className="resume-generate-footer">
             <p>{feature?.enabled === false ? "The resume builder is currently disabled." : `Generating a draft uses ${cost} credits.`}</p>
-            <div>{credits < cost && <Link to="/billing">Get credits</Link>}<button type="submit" disabled={generating || feature?.enabled === false || credits < cost}>{generating ? "Generating…" : "Generate resume"}<FiArrowUpRight aria-hidden="true" /></button></div>
+            <div>{(credits <= 0 || credits < cost) && <Link to="/billing">Get credits</Link>}<button type="submit" disabled={generating || feature?.enabled === false || !selectedTemplateId || !templates.length}>{generating ? "Generating…" : "Generate resume"}<FiArrowUpRight aria-hidden="true" /></button></div>
           </div>
         </form>
       </section>}
 
       {resume && <div className="resume-workspace">
         <div className="resume-workspace-top">
-          <div><p className="resume-builder-eyebrow">YOUR DRAFT</p><h2>Edit and review</h2><p>Generated with the <strong>{format?.title || "admin-selected"}</strong> format. Your changes stay in this session.</p></div>
+          <div><p className="resume-builder-eyebrow">YOUR DRAFT</p><h2>Edit and review</h2><p>Using the <strong>{selectedTemplate?.name || "selected"}</strong> template. Your changes stay in this session.</p></div>
           <div className="resume-workspace-actions">
-            <button type="button" className="resume-secondary-button" onClick={() => window.print()}><FiPrinter aria-hidden="true" /> Print / Save PDF</button>
+            <button type="button" className="resume-secondary-button" onClick={downloadPdf} disabled={downloading || !selectedTemplateId}><FiDownload aria-hidden="true" /> {downloading ? "Preparing PDF…" : "Download PDF"}</button>
             <button type="button" className="resume-secondary-button" onClick={() => { setResume(null); setNotice(""); }}><FiRefreshCw aria-hidden="true" /> New draft ({cost} credits)</button>
           </div>
         </div>
@@ -238,7 +297,7 @@ export default function ResumeBuilder() {
             {!projects.length && <p className="resume-empty-section">No projects added. Use “Add project” to include one.</p>}
           </section>
 
-          <article className="resume-print-root">
+          <article className={`resume-print-root layout-${selectedTemplate?.layout || "modern"}`}>
             <header><h1>{resume.fullName || "Your Name"}</h1><p>{[resume.email, resume.phone, resume.location, resume.linkedin].filter(Boolean).join(" · ")}</p></header>
             {resume.summary && <section><h2>Professional Summary</h2><p>{resume.summary}</p></section>}
             {!!resume.skills?.length && <section><h2>Skills</h2><p className="resume-print-skills">{resume.skills.join(" · ")}</p></section>}

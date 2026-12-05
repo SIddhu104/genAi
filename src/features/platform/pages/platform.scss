@@ -1141,3 +1141,150 @@
   .support-thread-actions { align-items: stretch; flex-direction: column; width: 100%; }
   .support-thread-actions select { width: 100% !important; }
 }
+.support-compose-form {
+  display: grid;
+  gap: .75rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid #dbe5f2;
+  border-radius: .8rem;
+  background: #f8fafc;
+}
+.support-compose-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  color: #172033;
+}
+.support-compose-heading button {
+  min-height: 34px !important;
+  padding: .35rem .65rem !important;
+  border: 1px solid #d8e1ed !important;
+  background: #fff !important;
+  color: #475569 !important;
+}
+.support-compose-form label {
+  display: grid;
+  gap: .35rem;
+  color: #334155;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.admin-page .support-compose-form input,
+.admin-page .support-compose-form textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: .65rem .75rem;
+  border: 1px solid #d8e1ed !important;
+  border-radius: .55rem;
+  background: #fff !important;
+  color: #172033 !important;
+  font: inherit;
+}
+.admin-page .support-compose-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.admin-page .support-compose-form > button[type="submit"] {
+  justify-self: start;
+  min-height: 40px;
+  padding: .6rem .9rem;
+  border: 0;
+  border-radius: .55rem;
+  background: #2563eb !important;
+  color: #fff !important;
+  font-weight: 750;
+}
+.admin-page .support-compose-form > button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+.admin-resume-template-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 860px;
+  margin-bottom: 24px;
+}
+.admin-resume-template-form label {
+  display: grid;
+  gap: 7px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-page .admin-resume-template-form input,
+.admin-page .admin-resume-template-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #d8e1ed !important;
+  border-radius: 8px;
+  background: #fff !important;
+  color: #172033 !important;
+  font: inherit;
+}
+.admin-page .admin-resume-template-form input[type=file] {
+  padding: 7px;
+}
+.admin-resume-template-form .admin-format-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.admin-resume-template-form > button[type=submit] {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb !important;
+  color: #fff !important;
+  font-weight: 800;
+}
+.admin-resume-template-form > button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+.admin-resume-template-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+.admin-resume-template-list > article {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+.admin-resume-template-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #f1f5f9;
+}
+.admin-resume-template-list article > div {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 12px;
+}
+.admin-resume-template-list h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 14px;
+}
+.admin-resume-template-list p {
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+@media(max-width:600px) {
+  .admin-resume-template-form { grid-template-columns: 1fr; }
+  .admin-resume-template-form .admin-format-note { grid-column: auto; }
+}

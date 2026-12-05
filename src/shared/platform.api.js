@@ -13,7 +13,7 @@ export const submitContact = async payload => (await api.post("/platform/contact
 export const getPlans = async () => (await api.get("/platform/plans")).data;
 export const getCredits = async () => (await api.get("/platform/credits")).data;
 export const getFeaturePricing = async () => (await api.get("/platform/features")).data;
-export const getResumeFormat = async () => (await api.get("/platform/resume-format")).data;
+export const getResumeTemplates = async () => (await api.get("/platform/resume-templates")).data;
 export const checkoutPlan = async planId => (await api.post("/platform/checkout", { planId })).data;
 export const getPayments = async () => (await api.get("/platform/payments")).data;
 export const getAdminUsers = async params => (await api.get("/admin/users", { params })).data;
@@ -30,8 +30,9 @@ export const getAdminFeatures = async () => (await api.get("/admin/features")).d
 export const updateAdminFeature = async (key, payload) => (await api.put(`/admin/features/${key}`, payload)).data;
 export const getAdminContent = async () => (await api.get("/admin/content")).data;
 export const updateAdminContent = async (key, payload) => (await api.put(`/admin/content/${key}`, payload)).data;
-export const getAdminResumeFormat = async () => (await api.get("/admin/resume-format")).data;
-export const updateAdminResumeFormat = async payload => (await api.put("/admin/resume-format", payload)).data;
+export const getAdminResumeTemplates = async () => (await api.get("/admin/resume-templates")).data;
+export const createAdminResumeTemplate = async formData => (await api.post("/admin/resume-templates", formData)).data;
+export const deleteAdminResumeTemplate = async id => (await api.delete(`/admin/resume-templates/${id}`)).data;
 export const getSupportTickets = async () => (await api.get("/admin/support")).data;
 export const getSupportTicket = async id => (await api.get(`/admin/support/${id}`)).data;
 export const updateSupportTicket = async (id, status) => (await api.patch(`/admin/support/${id}`, { status })).data;

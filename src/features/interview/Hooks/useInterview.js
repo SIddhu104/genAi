@@ -2,11 +2,14 @@ import {getAllInterviewReports,getInterviewReportById,generateInterviewReport,ge
 import {useCallback, useContext} from 'react'
 import {InterviewContext} from '../context/interview.context.jsx'
 import { useAuth } from '../../auth/Hooks/useAuth.js'
+import { useNavigate } from 'react-router-dom'
+import { goToCreditPlans, isInsufficientCreditsError } from '../../../shared/credits.js'
 
 
 export const useInterview = () => {
   const context = useContext(InterviewContext)
   const { updateCredits } = useAuth()
+  const navigate = useNavigate()
 
 
   if(!context){
@@ -25,12 +28,15 @@ export const useInterview = () => {
       }
       return data?.interviewReport || null;
     }catch(error){
+      if (isInsufficientCreditsError(error)) {
+        goToCreditPlans(navigate, error.response?.data?.message)
+      }
       console.error('Error generating interview report:', error)
       throw error;
     }finally{
       setLoading(false)
     }
-  }, [setLoading, setReport, updateCredits])
+  }, [navigate, setLoading, setReport, updateCredits])
 
   const fetchReportById = useCallback(async(id)=>{
         setLoading(true)
@@ -98,12 +104,15 @@ export const useInterview = () => {
       }
       return data;
     } catch (error) {
+      if (isInsufficientCreditsError(error)) {
+        goToCreditPlans(navigate, error.response?.data?.message)
+      }
       console.error('Error generating resume pdf:', error)
       throw error;
     } finally {
       setLoading(false)
     }
-  }, [setLoading, updateCredits])
+  }, [navigate, setLoading, updateCredits])
 
 
 return  {loading, report,  reports, generateReport, fetchReportById, getAllReports,getResumepdf}    

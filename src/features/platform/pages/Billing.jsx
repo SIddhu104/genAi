@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/Hooks/useAuth.js";
 import { checkoutPlan, getCredits, getPayments, getPlans } from "../../../shared/platform.api.js";
 import "./platform.scss";
@@ -11,13 +11,14 @@ const money = (minor, currency) => new Intl.NumberFormat(undefined, {
 
 export default function Billing() {
   const { user } = useAuth();
+  const location = useLocation();
   const [params] = useSearchParams();
   const [plans, setPlans] = useState([]);
   const [payments, setPayments] = useState([]);
   const [paymentSearch, setPaymentSearch] = useState("");
   const [credits, setCredits] = useState(user?.credits || 0);
   const [busyPlan, setBusyPlan] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(location.state?.creditMessage || "");
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {

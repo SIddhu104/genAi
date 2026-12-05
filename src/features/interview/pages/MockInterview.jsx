@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi";
 import { getProfilefunc } from "../../auth/services/auth.api.js";
 import { useAuth } from "../../auth/Hooks/useAuth.js";
+import { goToCreditPlans, isInsufficientCreditsError } from "../../../shared/credits.js";
 import { createMockInterview, submitMockInterview } from "../services/interview.api.js";
 import "../style/mock-interview.scss";
 
@@ -26,6 +27,7 @@ const errorMessage = (error, fallback) =>
 
 export default function MockInterview() {
   const { updateCredits } = useAuth();
+  const navigate = useNavigate();
   const [jobRole, setJobRole] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [jobDescription, setJobDescription] = useState("");
@@ -105,6 +107,10 @@ export default function MockInterview() {
       setResult(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (requestError) {
+      if (isInsufficientCreditsError(requestError)) {
+        goToCreditPlans(navigate, requestError.response?.data?.message);
+        return;
+      }
       setError(errorMessage(requestError, "Question generation failed."));
     } finally {
       setBusy(false);
@@ -327,7 +333,7 @@ export default function MockInterview() {
           </div>
 
           <div className="mock-setup-footer">
-            <p><FiCheckCircle aria-hidden="true" /> Credits are charged once when you create this session; evaluation is included.</p>
+            <p><FiCheckCircle aria-hidden="true" /> Mock-interview pricing is set by the admin; evaluation is included in that cost.</p>
             <button className="mock-primary-button" type="submit" disabled={busy || profileLoading || !profile?.hasResume}>
               {busy ? <span className="mock-spinner" aria-hidden="true" /> : <FiZap aria-hidden="true" />}
               {busy ? "Creating your interview…" : "Create my interview"}
